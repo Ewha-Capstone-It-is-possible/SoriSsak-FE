@@ -2,10 +2,14 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 
 # Review comments language
-language: ko
+language: "ko-KR"
 
 # Experimental features (disabled to reduce noise)
 early_access: false
+
+tone_instructions: |
+  한국어로 간결하고 건설적인 코드 리뷰를 제공합니다.
+  리뷰 우선순위는 유지보수성 > 성능 > 보안입니다.
 
 chat:
   # Respond only when explicitly mentioned
