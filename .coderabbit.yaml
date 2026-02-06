@@ -1,0 +1,162 @@
+# Enables IDE autocompletion for this config file
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+# Review comments language
+language: ko
+
+# Experimental features (disabled to reduce noise)
+early_access: false
+
+chat:
+  # Respond only when explicitly mentioned
+  auto_reply: true
+
+reviews:
+  auto_review:
+    # Automatically review PRs
+    enabled: true
+
+    # Skip reviews for WIP PRs
+    ignore_title_keywords:
+      - "WIP"
+
+    # Do not review draft PRs
+    drafts: false
+
+  # Disable long summaries and decorative outputs
+  high_level_summary: false
+  sequence_diagrams: false
+  poem: false
+
+  # Show simple review completion status
+  review_status: true
+
+  # Collapse walkthrough to avoid overly verbose reviews
+  collapse_walkthrough: true
+
+  # Keep a short list of changed files
+  changed_files_summary: true
+
+  # Do not block PRs with automatic change requests
+  request_changes_workflow: false
+
+  pre_merge_checks:
+    description:
+      # Warn if PR description is missing
+      mode: warning
+    docstrings:
+      # Do not enforce docstring coverage
+      mode: off
+
+  # Exclude unnecessary paths from review
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/android/**"
+    - "!**/ios/**"
+    - "!**/.expo/**"
+    - "!**/.expo-shared/**"
+    - "!**/dist/**"
+
+  # Custom review instructions (minimal & practical)
+  path_instructions:
+    # Main application code
+    - path: "**/*.{ts,tsx,js,jsx}"
+      instructions: |
+        리뷰 기준 (중요한 경우에만 코멘트):
+        - 명확한 버그, 런타임 에러 가능성
+        - React Native / Expo API의 잘못된 사용
+        - 실제 성능 문제로 이어질 수 있는 코드
+        - 타입 안정성이 크게 깨지는 경우
+
+        리뷰하지 않을 것:
+        - 스타일 취향, 사소한 리팩토링 제안
+        - 코드 포맷, 네이밍, 개인 선호
+        - 이미 명확한 코드에 대한 반복 설명
+
+        참고:
+        - 본 프로젝트는 nativewind를 사용하므로 StyleSheet 관련 지적은 하지 않습니다.
+
+    # Expo app configuration
+    - path: "app.json"
+      instructions: |
+        다음 경우에만 리뷰:
+        - 필수 설정 누락 또는 잘못된 Expo 설정
+        - 딥링크, 스킴, 권한 설정의 명확한 오류
+        - 보안상 문제가 될 수 있는 설정
+
+    # EAS configuration
+    - path: "eas.json"
+      instructions: |
+        다음 경우에만 리뷰:
+        - 빌드/배포에 직접적인 영향을 주는 설정 오류
+        - 잘못된 bundle identifier / package name
+        - 환경별 설정 충돌
+
+    # Metro configuration
+    - path: "metro.config.js"
+      instructions: |
+        다음 경우에만 리뷰:
+        - 번들링 오류 가능성
+        - 보안 또는 성능에 영향을 주는 설정
+
+    # Test files
+    - path: "**/*.test.{ts,tsx,js,jsx}"
+      instructions: |
+        다음 경우에만 리뷰:
+        - 테스트가 실제 동작을 검증하지 못하는 경우
+        - 비동기 로직 테스트 누락으로 인한 오류 가능성
+
+    # Assets
+    - path: "assets/**/*"
+      instructions: |
+        다음 경우에만 리뷰:
+        - 명백히 과도한 용량의 에셋
+        - 잘못된 파일 포맷 사용
+
+    - path: "**/*.{ts,tsx,js,jsx}"
+      instructions: |
+        이 프로젝트는 명확한 컨벤션을 따릅니다.
+        아래 항목을 "명백히 어겼을 때만" 리뷰 코멘트를 남겨주세요.
+        사소한 스타일 취향이나 경미한 개선 제안은 리뷰하지 않습니다.
+
+        [네이밍 & 선언]
+        - var 사용은 금지되어 있으며, const → let 순서로 사용해야 합니다.
+        - 의미 없는 변수명(arr1, temp, data 등)이 사용된 경우에만 지적합니다.
+        - 줄임말 사용은 지양하며, 의미가 불명확한 축약이 있을 경우에만 리뷰합니다.
+        - 상수는 반드시 대문자 SNAKE_CASE(API_KEY 등)로 선언되어야 합니다.
+        - 컴포넌트는 PascalCase로 선언되어야 합니다.
+
+        [컴포넌트 & Props]
+        - 컴포넌트 props 타입은 반드시 "컴포넌트명 + Props" 형식으로 선언되어야 합니다.
+        - props 객체를 그대로 사용하는 대신 구조분해 할당을 사용해야 합니다.
+        - 공통 컴포넌트(Button, Header 등)에서 children 사용이 가능한데도 하드코딩된 경우에만 리뷰합니다.
+
+        [함수 규칙]
+        - 함수는 기본적으로 화살표 함수 사용을 전제로 합니다.
+        - 이벤트 핸들러 함수는 handle 접두사를 사용해야 합니다.
+        - boolean을 반환하는 유틸 함수는 has 접두사를 사용해야 합니다.
+        - 함수명이 동작을 설명하지 못하는 경우에만 지적합니다.
+
+        [조건문 & 반복문]
+        - for 문 사용은 지양되며, map/forEach로 대체 가능한 경우에만 리뷰합니다.
+        - map 사용 시 key로 index를 사용하는 경우에만 리뷰합니다.
+        - 조건문은 삼항 연산자로 표현 가능함에도 if/else를 사용한 경우에만 지적합니다.
+        - switch-case 사용 시 break 누락은 반드시 리뷰합니다.
+
+        [문자열 & 주석]
+        - 문자열 조합 시 템플릿 리터럴이 아닌 + 연산자를 사용한 경우에만 리뷰합니다.
+        - 주석이 대상 코드 아래에 작성된 경우에만 리뷰합니다.
+
+        [HTML & JSX]
+        - button 요소에 type 속성이 명시되지 않은 경우 반드시 리뷰합니다.
+
+        [Export 규칙]
+        - 단일 export 파일에서 named export만 사용한 경우에만 지적합니다.
+        - 복수 export가 필요한데 default export를 사용한 경우에만 리뷰합니다.
+
+        [리뷰 제외 대상]
+        - 포맷팅, 줄바꿈, 취향 차이
+        - 경미한 리팩토링 제안
+        - 이미 의도가 명확한 코드에 대한 반복 설명
+
+        이 기준을 벗어나지 않는 한, 리뷰 코멘트를 남기지 않습니다.
