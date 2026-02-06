@@ -1,10 +1,13 @@
 import { Stack } from "expo-router";
-import QueryProvider from "./providers/query/QueryProvider";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import QueryProvider from "../shared/providers/query/QueryProvider";
 
 export default function RootLayout() {
   return (
-    <QueryProvider>
-      <Stack />
-    </QueryProvider>
+    <SafeAreaProvider>
+      <QueryProvider>
+        <Stack />
+      </QueryProvider>
+    </SafeAreaProvider>
   );
 }
