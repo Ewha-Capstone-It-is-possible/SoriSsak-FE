@@ -1,4 +1,5 @@
-import { Pressable, Text, type PressableProps } from "react-native";
+import type { ReactNode } from "react";
+import { Pressable, Text, type PressableProps, View } from "react-native";
 import type { ButtonVariant } from "./button.types";
 
 type ButtonProps = Omit<PressableProps, "children"> & {
@@ -6,7 +7,9 @@ type ButtonProps = Omit<PressableProps, "children"> & {
   variant?: ButtonVariant;
   fullWidth?: boolean;
   isSelected?: boolean;
+  icon?: ReactNode;
   containerClassName?: string;
+  iconClassName?: string;
   textClassName?: string;
 };
 
@@ -17,7 +20,12 @@ function joinClasses(...classNames: (string | undefined | false)[]) {
 function resolveContainerClassName(
   variant: ButtonVariant,
   isSelected: boolean,
+  disabled: boolean,
 ) {
+  if (variant === "login") {
+    return disabled ? "bg-success_light" : "bg-yellow_3";
+  }
+
   if (variant === "outline") {
     return isSelected
       ? "border border-yellow_3 bg-black_1"
@@ -31,7 +39,15 @@ function resolveContainerClassName(
   return "border border-yellow_3 bg-yellow_3";
 }
 
-function resolveTextClassName(variant: ButtonVariant, isSelected: boolean) {
+function resolveTextClassName(
+  variant: ButtonVariant,
+  isSelected: boolean,
+  disabled: boolean,
+) {
+  if (variant === "login") {
+    return disabled ? "text-black_1" : "text-black_10";
+  }
+
   if (variant === "outline") {
     return isSelected ? "text-black_10" : "text-black_7";
   }
@@ -44,27 +60,42 @@ export function Button({
   variant = "primary",
   fullWidth = false,
   isSelected = false,
+  icon,
   containerClassName,
+  iconClassName,
   textClassName,
-  disabled,
+  disabled = false,
+  accessibilityLabel,
   accessibilityRole,
   style,
   ...props
 }: ButtonProps) {
+  const isDisabled = disabled ?? false;
+
   return (
     <Pressable
       {...props}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole={accessibilityRole ?? "button"}
       className={joinClasses(
-        "h-[47px] min-w-[105px] flex-row items-center justify-center rounded-[15px] px-5",
-        resolveContainerClassName(variant, isSelected),
+        "h-[47px] min-w-[105px] flex-row items-center justify-center gap-[13px] rounded-[15px] px-5",
+        resolveContainerClassName(variant, isSelected, isDisabled),
         fullWidth && "w-full min-w-0",
         containerClassName,
       )}
-      disabled={disabled}
+      disabled={isDisabled}
       style={(state) => {
         const opacityStyle = {
-          opacity: disabled ? 0.45 : state.pressed ? 0.8 : 1,
+          opacity:
+            variant === "login"
+              ? state.pressed && !isDisabled
+                ? 0.88
+                : 1
+              : isDisabled
+                ? 0.45
+                : state.pressed
+                  ? 0.8
+                  : 1,
         };
 
         if (typeof style === "function") {
@@ -74,10 +105,20 @@ export function Button({
         return [opacityStyle, style];
       }}
     >
+      {icon ? (
+        <View
+          className={joinClasses(
+            "h-4 w-4 items-center justify-center",
+            iconClassName,
+          )}
+        >
+          {icon}
+        </View>
+      ) : null}
       <Text
         className={joinClasses(
           "typo-kid_14_b",
-          resolveTextClassName(variant, isSelected),
+          resolveTextClassName(variant, isSelected, isDisabled),
           textClassName,
         )}
       >
