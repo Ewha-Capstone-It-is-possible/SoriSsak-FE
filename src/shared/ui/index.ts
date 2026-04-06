@@ -1,6 +1,6 @@
+export { Button } from "./button/Button";
 export { CheckBox } from "./check-box/CheckBox";
 export { CheckBoxWithLabel } from "./check-box/CheckBoxWithLabel";
-export { InputBox } from "./input-box/InputBox";
 export { DropDown } from "./drop-down/DropDown";
 export type {
   DropDownOption,
@@ -8,3 +8,4 @@ export type {
   DropDownProps,
   DropDownVisualState,
 } from "./drop-down/DropDown";
+export { InputBox } from "./input-box/InputBox";
