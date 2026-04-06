@@ -1,4 +1,5 @@
 export { Button } from "./button/Button";
+export { BottomNavBar } from "./bottom-nav-bar/BottomNavBar";
 export { CheckBox } from "./check-box/CheckBox";
 export { CheckBoxWithLabel } from "./check-box/CheckBoxWithLabel";
 export { DropDown } from "./drop-down/DropDown";

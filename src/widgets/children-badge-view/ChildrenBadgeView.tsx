@@ -1,16 +1,31 @@
 import { router } from "expo-router";
-import { ScreenPlaceholder } from "@/shared/ui";
+import { BottomNavBar, Button, ScreenPlaceholder } from "@/shared/ui";
 
 export function ChildrenBadgeView() {
   return (
     <ScreenPlaceholder
       eyebrow="Children"
       title="말하기 배지 화면"
-      description="배지 조회 화면은 `children/badge` 라우트에 분리해두었습니다. 이후 푸터와 배지 목록 컴포넌트를 이 화면에 붙이면 됩니다."
-      actionLabel="말하기 화면으로 돌아가기"
-      onActionPress={() => {
-        router.replace("/children/speaking");
-      }}
+      description="같은 하단 네비게이션 바를 그대로 재사용하면서 버튼 라벨과 이동 대상만 바꾼 예시입니다. 배지 목록을 붙여도 하단 구조는 유지할 수 있습니다."
+      bottomBar={
+        <BottomNavBar>
+          <Button
+            label="말하기"
+            onPress={() => {
+              router.replace("/children/speaking");
+            }}
+            variant="secondary"
+            containerClassName="flex-1"
+          />
+          <Button
+            label="배지 보기"
+            onPress={() => {
+              router.replace("/children/badge");
+            }}
+            containerClassName="flex-1"
+          />
+        </BottomNavBar>
+      }
     />
   );
 }
