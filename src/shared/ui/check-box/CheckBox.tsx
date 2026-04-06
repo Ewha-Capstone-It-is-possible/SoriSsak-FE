@@ -1,6 +1,10 @@
 import { CheckIcon } from "@/shared/assets/icons";
-import { Pressable, type PressableProps, View } from "react-native";
-import type { TextProps } from "react-native";
+import {
+  Pressable,
+  type PressableProps,
+  type TextProps,
+  View,
+} from "react-native";
 import type { SvgProps } from "react-native-svg";
 
 export type CheckBoxProps = Omit<PressableProps, "children"> & {
@@ -63,9 +67,7 @@ export function CheckBoxIndicator({
       )}
       pointerEvents="none"
     >
-      {checked ? (
-        <CheckIcon height={9} width={12} {...iconProps} />
-      ) : null}
+      {checked ? <CheckIcon height={9} width={12} {...iconProps} /> : null}
     </View>
   );
 }
