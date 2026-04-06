@@ -99,6 +99,7 @@ export function ImageCheckButton({
   contentInset,
   indicatorSize,
   indicatorColor = DEFAULT_INDICATOR_COLOR,
+  indicatorIconColor,
   selectionOverlayColor,
   className,
   contentClassName,
@@ -139,6 +140,9 @@ export function ImageCheckButton({
     resolvedChecked && imageSource
       ? (selectionOverlayColor ?? DEFAULT_IMAGE_OVERLAY_COLOR)
       : undefined;
+  const resolvedIndicatorIconProps = indicatorIconColor
+    ? { color: indicatorIconColor, ...indicatorIconProps }
+    : indicatorIconProps;
   const pressableState: PressableStateCallbackType = {
     pressed: isPressed,
     hovered: false,
@@ -245,7 +249,7 @@ export function ImageCheckButton({
             <CheckIcon
               height={Math.round(resolvedIndicatorSize * 0.44)}
               width={Math.round(resolvedIndicatorSize * 0.58)}
-              {...indicatorIconProps}
+              {...resolvedIndicatorIconProps}
             />
           </View>
         ) : null}
