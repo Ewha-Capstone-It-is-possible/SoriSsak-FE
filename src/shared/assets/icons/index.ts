@@ -21,6 +21,7 @@ import HappinessIconSvg from "./icon-happiness.svg";
 import HomeIconSvg from "./icon-home.svg";
 import KakaoIconSvg from "./icon-kakao.svg";
 import LogoutIconSvg from "./icon-logout.svg";
+import LogoIconSvg from "./icon-logo.svg";
 import LoveIconSvg from "./icon-love.svg";
 import MomIconSvg from "./icon-mom.svg";
 import PencilFillIconSvg from "./icon-pencil-fill.svg";
@@ -95,6 +96,7 @@ export const HappinessIcon = createTintableIcon(
 export const HomeIcon = createTintableIcon(HomeIconSvg, "HomeIcon");
 export const KakaoIcon = createTintableIcon(KakaoIconSvg, "KakaoIcon");
 export const LogoutIcon = createTintableIcon(LogoutIconSvg, "LogoutIcon");
+export const LogoIcon = LogoIconSvg;
 export const LoveIcon = createTintableIcon(LoveIconSvg, "LoveIcon");
 export const MomIcon = createTintableIcon(MomIconSvg, "MomIcon");
 export const PencilFillIcon = createTintableIcon(
