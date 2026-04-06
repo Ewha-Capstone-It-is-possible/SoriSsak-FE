@@ -28,7 +28,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryProvider>
-        <Stack />
+        <Stack screenOptions={{ headerShown: false, animation: "fade" }} />
       </QueryProvider>
     </SafeAreaProvider>
   );
