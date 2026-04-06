@@ -60,8 +60,7 @@ export const InputBox = forwardRef<TextInput, InputBoxProps>(function InputBox(
           className,
         )}
         cursorColor={
-          cursorColor ??
-          (resolvedState === "error" ? "#FE4E39" : "#FFDE02")
+          cursorColor ?? (resolvedState === "error" ? "#FE4E39" : "#FFDE02")
         }
         onBlur={handleBlur}
         onFocus={handleFocus}
