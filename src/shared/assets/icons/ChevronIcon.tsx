@@ -1,10 +1,17 @@
 import Svg, { Path } from "react-native-svg";
 
 type ChevronIconProps = {
-  direction?: "up" | "down";
+  direction?: "up" | "down" | "left" | "right";
   color?: string;
   size?: number;
 };
+
+const ROTATION_BY_DIRECTION = {
+  down: "0deg",
+  up: "180deg",
+  left: "90deg",
+  right: "-90deg",
+} as const;
 
 export function ChevronIcon({
   direction = "down",
@@ -16,7 +23,7 @@ export function ChevronIcon({
       fill="none"
       height={size}
       style={{
-        transform: [{ rotate: direction === "up" ? "180deg" : "0deg" }],
+        transform: [{ rotate: ROTATION_BY_DIRECTION[direction] }],
       }}
       viewBox="0 0 20 20"
       width={size}
