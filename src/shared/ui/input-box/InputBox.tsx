@@ -1,5 +1,11 @@
 import { forwardRef, useState } from "react";
-import { Text, TextInput, type TextInputProps, View } from "react-native";
+import {
+  Platform,
+  Text,
+  TextInput,
+  type TextInputProps,
+  View,
+} from "react-native";
 import type { InputBoxProps } from "./inputBox.types";
 
 function joinClasses(...classNames: (string | undefined | false)[]) {
@@ -17,6 +23,7 @@ export const InputBox = forwardRef<TextInput, InputBoxProps>(function InputBox(
     className,
     onBlur,
     onFocus,
+    style,
     placeholderTextColor = "#BFBFBF",
     selectionColor = "#FFDE02",
     cursorColor,
@@ -66,7 +73,16 @@ export const InputBox = forwardRef<TextInput, InputBoxProps>(function InputBox(
         onFocus={handleFocus}
         placeholderTextColor={placeholderTextColor}
         selectionColor={selectionColor}
-        style={{ textAlignVertical: "center" }}
+        style={[
+          {
+            lineHeight: 17,
+            paddingTop: 0,
+            paddingBottom: 0,
+            textAlignVertical: "center",
+            ...(Platform.OS === "android" ? { includeFontPadding: false } : {}),
+          },
+          style,
+        ]}
         {...props}
       />
       {errorMessage ? (

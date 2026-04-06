@@ -23,7 +23,7 @@ function resolveContainerClassName(
   disabled: boolean,
 ) {
   if (variant === "login") {
-    return disabled ? "bg-success_light" : "bg-yellow_3";
+    return disabled ? "bg-yellow_3" : "bg-success_light";
   }
 
   if (variant === "outline") {
@@ -45,7 +45,7 @@ function resolveTextClassName(
   disabled: boolean,
 ) {
   if (variant === "login") {
-    return disabled ? "text-black_1" : "text-black_10";
+    return disabled ? "text-black_10" : "text-black_1";
   }
 
   if (variant === "outline") {
@@ -88,9 +88,11 @@ export function Button({
         const opacityStyle = {
           opacity:
             variant === "login"
-              ? state.pressed && !isDisabled
-                ? 0.88
-                : 1
+              ? isDisabled
+                ? 0.45
+                : state.pressed
+                  ? 0.88
+                  : 1
               : isDisabled
                 ? 0.45
                 : state.pressed
