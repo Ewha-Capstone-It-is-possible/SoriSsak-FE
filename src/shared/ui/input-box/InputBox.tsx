@@ -1,11 +1,5 @@
 import { forwardRef, useState } from "react";
 import { Text, TextInput, type TextInputProps, View } from "react-native";
-import {
-  INPUT_BOX_ACTIVE_COLOR,
-  INPUT_BOX_BORDER_CLASSNAME,
-  INPUT_BOX_ERROR_COLOR,
-  INPUT_BOX_PLACEHOLDER_COLOR,
-} from "./inputBox.constants";
 import type { InputBoxProps } from "./inputBox.types";
 
 function joinClasses(...classNames: (string | undefined | false)[]) {
@@ -23,8 +17,8 @@ export const InputBox = forwardRef<TextInput, InputBoxProps>(function InputBox(
     className,
     onBlur,
     onFocus,
-    placeholderTextColor = INPUT_BOX_PLACEHOLDER_COLOR,
-    selectionColor = INPUT_BOX_ACTIVE_COLOR,
+    placeholderTextColor = "#BFBFBF",
+    selectionColor = "#FFDE02",
     cursorColor,
     ...props
   },
@@ -58,14 +52,16 @@ export const InputBox = forwardRef<TextInput, InputBoxProps>(function InputBox(
         ref={ref}
         className={joinClasses(
           "mt-[10px] h-[47px] rounded-[20px] border bg-black_1 px-5 py-0 typo-caption_14_rg text-black_10",
-          INPUT_BOX_BORDER_CLASSNAME[resolvedState],
+          resolvedState === "error"
+            ? "border-error"
+            : resolvedState === "focused"
+              ? "border-yellow_3"
+              : "border-black_1",
           className,
         )}
         cursorColor={
           cursorColor ??
-          (resolvedState === "error"
-            ? INPUT_BOX_ERROR_COLOR
-            : INPUT_BOX_ACTIVE_COLOR)
+          (resolvedState === "error" ? "#FE4E39" : "#FFDE02")
         }
         onBlur={handleBlur}
         onFocus={handleFocus}
