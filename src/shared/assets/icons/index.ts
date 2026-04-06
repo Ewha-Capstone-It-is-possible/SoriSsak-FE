@@ -1,4 +1,6 @@
 import AppleIconSvg from "./icon-apple.svg";
+import ArrowLeftIconSvg from "./icon-arrow-left.svg";
+import ArrowRightIconSvg from "./icon-arrow-right.svg";
 import BananaIconSvg from "./icon-banana.svg";
 import BannerHomeIconSvg from "./icon-banner-home.svg";
 import BannerReportIconSvg from "./icon-banner-report.svg";
@@ -44,6 +46,14 @@ import { createTintableIcon } from "./createTintableIcon";
 export { ChevronIcon };
 
 export const AppleIcon = createTintableIcon(AppleIconSvg, "AppleIcon");
+export const ArrowLeftIcon = createTintableIcon(
+  ArrowLeftIconSvg,
+  "ArrowLeftIcon",
+);
+export const ArrowRightIcon = createTintableIcon(
+  ArrowRightIconSvg,
+  "ArrowRightIcon",
+);
 export const BananaIcon = createTintableIcon(BananaIconSvg, "BananaIcon");
 export const BannerHomeIcon = createTintableIcon(
   BannerHomeIconSvg,
