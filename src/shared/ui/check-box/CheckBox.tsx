@@ -1,4 +1,4 @@
-import CheckIcon from "@/shared/assets/icons/icon-check.svg";
+import { CheckIcon } from "@/shared/assets/icons";
 import { Pressable, type PressableProps, View } from "react-native";
 import type { TextProps } from "react-native";
 import type { SvgProps } from "react-native-svg";
