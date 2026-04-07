@@ -1,6 +1,7 @@
-import { PersonIcon, PlusIcon } from "@/shared/assets/icons";
+import ProfileImg from "@/shared/assets/images/ProfileImg.png";
+import { PlusIcon } from "@/shared/assets/icons";
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { ImageCheckButton } from "@/shared/ui";
 import { FieldLabel } from "../components/FieldLabel";
 
@@ -141,7 +142,13 @@ export function FifthStepContent({
 
         <View className="flex-row items-center gap-4 mt-5">
           <ProfilePhotoCard
-            icon={<PersonIcon color="#D9D9D9" height={52} width={52} />}
+            icon={
+              <Image
+                resizeMode="cover"
+                source={ProfileImg}
+                style={{ borderRadius: 26, height: 52, width: 52 }}
+              />
+            }
             isSelected={selectedProfilePhotoOption === "default"}
             label="기본 이미지"
             onPress={() => onSelectProfilePhotoOption("default")}
