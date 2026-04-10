@@ -12,13 +12,13 @@ import {
   TalkIcon,
   WritingIcon,
 } from "@/shared/assets/icons";
-import ProfileImg from "@/shared/assets/images/ProfileImg.png";
 import { BottomNavBar, Button } from "@/shared/ui";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ProfileRoleHeader } from "../profile-role-header/ProfileRoleHeader";
 
 function joinClasses(...classNames: (string | undefined | false | null)[]) {
   return classNames.filter(Boolean).join(" ");
@@ -113,42 +113,6 @@ const CATEGORY_ROWS = [
   ],
 ] as const;
 
-type ModeToggleButtonProps = {
-  isActive?: boolean;
-  label: string;
-  onPress?: () => void;
-};
-
-function ModeToggleButton({
-  isActive = false,
-  label,
-  onPress,
-}: ModeToggleButtonProps) {
-  return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      className={joinClasses(
-        "min-w-[52px] items-center rounded-[14px] px-4 py-[10px]",
-        isActive && "bg-yellow_3",
-      )}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        opacity: pressed ? 0.8 : 1,
-      })}
-    >
-      <Text
-        className={joinClasses(
-          "typo-kid_14_b",
-          isActive ? "text-black_10" : "text-black_6",
-        )}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 type KeywordChipProps = {
   icon: ReactNode;
   isFavorite?: boolean;
@@ -228,26 +192,12 @@ export function ChildrenSpeakingView() {
           showsVerticalScrollIndicator={false}
         >
           <View className="px-[30px] pb-4 pt-4">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <View className="h-[42px] w-[42px] overflow-hidden rounded-full border border-black_4 bg-black_1">
-                  <Image
-                    source={ProfileImg}
-                    style={{ height: "100%", width: "100%" }}
-                  />
-                </View>
-                <Text className="ml-3 typo-kid_20_b text-black_10">김서준</Text>
-              </View>
-
-              <View className="flex-row items-center rounded-[18px] border border-black_5 bg-black_1 p-[3px]">
-                <ModeToggleButton
-                  isActive
-                  label="아이"
-                  onPress={() => undefined}
-                />
-                <ModeToggleButton label="부모" onPress={() => undefined} />
-              </View>
-            </View>
+            <ProfileRoleHeader
+              activeRole="children"
+              onParentsPress={() => {
+                router.replace("/parents/home");
+              }}
+            />
 
             <Pressable
               accessibilityLabel="말하기 시작"
