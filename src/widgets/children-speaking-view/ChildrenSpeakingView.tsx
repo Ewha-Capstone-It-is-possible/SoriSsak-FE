@@ -12,10 +12,10 @@ import {
   TalkIcon,
   WritingIcon,
 } from "@/shared/assets/icons";
-import { BottomNavBar, Button } from "@/shared/ui";
+import { BottomNavBar, Button, InputModal } from "@/shared/ui";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ProfileRoleHeader } from "../profile-role-header/ProfileRoleHeader";
@@ -182,6 +182,24 @@ function CategoryCard({
 }
 
 export function ChildrenSpeakingView() {
+  const [parentPassword, setParentPassword] = useState("");
+  const [isParentModeModalVisible, setIsParentModeModalVisible] =
+    useState(false);
+
+  const handleOpenParentModeModal = () => {
+    setIsParentModeModalVisible(true);
+  };
+
+  const handleCloseParentModeModal = () => {
+    setParentPassword("");
+    setIsParentModeModalVisible(false);
+  };
+
+  const handleConfirmParentMode = () => {
+    handleCloseParentModeModal();
+    router.replace("/parents/home");
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-yellow_1" edges={["top"]}>
       <StatusBar style="dark" />
@@ -194,9 +212,7 @@ export function ChildrenSpeakingView() {
           <View className="px-[30px] pb-4 pt-4">
             <ProfileRoleHeader
               activeRole="children"
-              onParentsPress={() => {
-                router.replace("/parents/home");
-              }}
+              onParentsPress={handleOpenParentModeModal}
             />
 
             <Pressable
@@ -290,6 +306,24 @@ export function ChildrenSpeakingView() {
           />
         </BottomNavBar>
       </View>
+
+      <InputModal
+        closeOnBackdropPress={false}
+        inputProps={{
+          autoCapitalize: "none",
+          autoCorrect: false,
+          placeholder: "비밀번호를 입력해주세요.",
+          secureTextEntry: true,
+        }}
+        onChangeText={setParentPassword}
+        onPrimaryActionPress={handleConfirmParentMode}
+        onRequestClose={handleCloseParentModeModal}
+        primaryActionDisabled={!parentPassword.trim()}
+        primaryActionLabel="확인"
+        title="비밀번호를 입력해주세요."
+        value={parentPassword}
+        visible={isParentModeModalVisible}
+      />
     </SafeAreaView>
   );
 }

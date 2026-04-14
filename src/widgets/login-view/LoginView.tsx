@@ -1,5 +1,5 @@
 import { KakaoIcon, LogoIcon } from "@/shared/assets/icons";
-import { Button, InputBox } from "@/shared/ui";
+import { Button, InputBox, MessageModal } from "@/shared/ui";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -8,12 +8,26 @@ import { AuthScreen } from "../auth-shell/AuthScreen";
 export function LoginView() {
   const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoginModalVisible, setIsLoginModalVisible] = useState(false);
 
   const handleMoveToOnboarding = () => {
     router.push({
       pathname: "/onboarding/[step]",
       params: { step: "1" },
     });
+  };
+
+  const handleOpenLoginModal = () => {
+    setIsLoginModalVisible(true);
+  };
+
+  const handleCloseLoginModal = () => {
+    setIsLoginModalVisible(false);
+  };
+
+  const handleConfirmLogin = () => {
+    handleCloseLoginModal();
+    handleMoveToOnboarding();
   };
 
   return (
@@ -56,7 +70,7 @@ export function LoginView() {
           <Button
             fullWidth
             label="로그인"
-            onPress={handleMoveToOnboarding}
+            onPress={handleOpenLoginModal}
             variant="login"
             containerClassName="mt-2"
           />
@@ -89,6 +103,15 @@ export function LoginView() {
           </Pressable>
         </View>
       </View>
+
+      <MessageModal
+        closeOnBackdropPress={false}
+        onPrimaryActionPress={handleConfirmLogin}
+        onRequestClose={handleCloseLoginModal}
+        primaryActionLabel="확인"
+        title="로그인 되었습니다."
+        visible={isLoginModalVisible}
+      />
     </AuthScreen>
   );
 }
