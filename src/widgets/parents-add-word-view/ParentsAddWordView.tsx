@@ -1,28 +1,128 @@
 import {
+  AppleIcon,
+  BananaIcon,
+  CarrotIcon,
+  DovesIcon,
   FamilyIcon,
   GroceryIcon,
-  HappinessIcon,
-  PlusIcon,
+  HomeIcon,
+  PencilIcon,
+  RobotIcon,
   SportsIcon,
+  StrawberryIcon,
+  ToothIcon,
+  WritingIcon,
 } from "@/shared/assets/icons";
-import { Button, InputModal, MessageModal, SelectionModal } from "@/shared/ui";
-import { router } from "expo-router";
-import { useState } from "react";
-import { Text, View } from "react-native";
+import { Button, InputBox, SelectionModal } from "@/shared/ui";
+import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { Pressable, Text, View } from "react-native";
 import { ParentsScreenScaffold } from "../parents-screen-scaffold/ParentsScreenScaffold";
 
-type DemoModalKey = "message" | "input" | "selection" | null;
+type WordOption = {
+  icon: ReactNode;
+  key: string;
+  label: string;
+};
 
 type CategoryOption = {
   id: string;
   label: string;
 };
 
+const PICKABLE_WORDS: WordOption[] = [
+  {
+    icon: <RobotIcon height={22} width={22} />,
+    key: "robot",
+    label: "로봇",
+  },
+  {
+    icon: <ToothIcon height={22} width={22} />,
+    key: "tooth",
+    label: "양치",
+  },
+  {
+    icon: <AppleIcon height={22} width={22} />,
+    key: "apple",
+    label: "사과",
+  },
+  {
+    icon: <BananaIcon height={22} width={22} />,
+    key: "banana",
+    label: "바나나",
+  },
+  {
+    icon: <CarrotIcon height={22} width={22} />,
+    key: "carrot",
+    label: "당근",
+  },
+  {
+    icon: <WritingIcon height={22} width={22} />,
+    key: "writing",
+    label: "공책",
+  },
+  {
+    icon: <PencilIcon height={22} width={22} />,
+    key: "pencil",
+    label: "연필",
+  },
+  {
+    icon: <StrawberryIcon height={22} width={22} />,
+    key: "strawberry",
+    label: "딸기",
+  },
+];
+
+const RECOMMENDED_WORDS: WordOption[] = [
+  {
+    icon: <RobotIcon height={22} width={22} />,
+    key: "recommended-robot",
+    label: "로봇",
+  },
+  {
+    icon: <ToothIcon height={22} width={22} />,
+    key: "recommended-tooth",
+    label: "양치",
+  },
+  {
+    icon: <AppleIcon height={22} width={22} />,
+    key: "recommended-apple",
+    label: "사과",
+  },
+  {
+    icon: <BananaIcon height={22} width={22} />,
+    key: "recommended-banana",
+    label: "바나나",
+  },
+  {
+    icon: <CarrotIcon height={22} width={22} />,
+    key: "recommended-carrot",
+    label: "당근",
+  },
+  {
+    icon: <WritingIcon height={22} width={22} />,
+    key: "recommended-writing",
+    label: "공책",
+  },
+  {
+    icon: <PencilIcon height={22} width={22} />,
+    key: "recommended-pencil",
+    label: "연필",
+  },
+  {
+    icon: <StrawberryIcon height={22} width={22} />,
+    key: "recommended-strawberry",
+    label: "딸기",
+  },
+];
+
 const INITIAL_CATEGORY_OPTIONS: CategoryOption[] = [
   { id: "family", label: "가족" },
   { id: "food", label: "음식" },
   { id: "emotion", label: "감정" },
   { id: "activity", label: "활동" },
+  { id: "place", label: "장소" },
+  { id: "object", label: "물건" },
 ];
 
 function renderCategoryIcon(categoryId: string) {
@@ -32,33 +132,124 @@ function renderCategoryIcon(categoryId: string) {
     case "food":
       return <GroceryIcon height={28} width={28} />;
     case "emotion":
-      return <HappinessIcon height={28} width={28} />;
+      return <DovesIcon height={28} width={28} />;
     case "activity":
       return <SportsIcon height={28} width={28} />;
+    case "place":
+      return <HomeIcon height={28} width={28} />;
     default:
-      return <PlusIcon color="#8C8C8C" height={20} width={20} />;
+      return <PencilIcon height={28} width={28} />;
   }
 }
 
+function WordChip({
+  icon,
+  label,
+  onPress,
+}: Pick<WordOption, "icon" | "label"> & { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      className="flex-row items-center self-start rounded-[15px] border border-black_4 bg-black_1 px-4 py-[11px]"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        opacity: pressed ? 0.82 : 1,
+      })}
+    >
+      <View className="mr-[8px] h-[22px] w-[22px] items-center justify-center">
+        {icon}
+      </View>
+      <Text className="typo-kid_16_b text-black_10">{label}</Text>
+    </Pressable>
+  );
+}
+
+function SectionLabel({ label }: { label: string }) {
+  return (
+    <View className="self-center rounded-[5px] bg-black_3 px-2 py-2">
+      <Text className="typo-caption_14_md text-black_9">{label}</Text>
+    </View>
+  );
+}
+
+function WordSection({
+  label,
+  words,
+  onWordPress,
+}: {
+  label: string;
+  onWordPress: (word: string) => void;
+  words: WordOption[];
+}) {
+  return (
+    <View className="w-full items-center">
+      <SectionLabel label={label} />
+
+      <View className="mt-[15px] w-full rounded-[20px] border border-black_4 bg-black_1 px-5 py-5">
+        <View className="flex-row flex-wrap gap-[10px]">
+          {words.map((word) => (
+            <WordChip
+              icon={word.icon}
+              key={word.key}
+              label={word.label}
+              onPress={() => {
+                onWordPress(word.label);
+              }}
+            />
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
 export function ParentsAddWordView() {
-  const [activeModal, setActiveModal] = useState<DemoModalKey>(null);
-  const [password, setPassword] = useState("");
+  const { categoryIds } = useLocalSearchParams<{
+    categoryIds?: string | string[];
+  }>();
+  const resolvedCategoryIds = Array.isArray(categoryIds)
+    ? categoryIds[0]
+    : categoryIds;
+
+  const [wordInput, setWordInput] = useState("");
   const [customCategory, setCustomCategory] = useState("");
   const [categoryOptions, setCategoryOptions] = useState(
     INITIAL_CATEGORY_OPTIONS,
   );
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([
-    "family",
-    "food",
-  ]);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
+  const [isCategoryModalVisible, setIsCategoryModalVisible] = useState(false);
 
-  const selectedCategoryLabels = categoryOptions
-    .filter((option) => selectedCategoryIds.includes(option.id))
-    .map((option) => option.label)
-    .join(", ");
+  useEffect(() => {
+    if (!resolvedCategoryIds) {
+      setSelectedCategoryIds([]);
+      return;
+    }
 
-  const handleCloseModal = () => {
-    setActiveModal(null);
+    setSelectedCategoryIds(
+      resolvedCategoryIds
+        .split(",")
+        .map((categoryId) => categoryId.trim())
+        .filter(Boolean),
+    );
+  }, [resolvedCategoryIds]);
+
+  const handleWordChipPress = (word: string) => {
+    setWordInput(word);
+  };
+
+  const handleOpenCategoryModal = () => {
+    if (!wordInput.trim()) {
+      return;
+    }
+
+    setIsCategoryModalVisible(true);
+  };
+
+  const handleCloseCategoryModal = () => {
+    setCustomCategory("");
+    setSelectedCategoryIds([]);
+    setIsCategoryModalVisible(false);
   };
 
   const handleToggleCategory = (categoryId: string) => {
@@ -96,105 +287,54 @@ export function ParentsAddWordView() {
         ]);
         setSelectedCategoryIds((prev) => [...prev, nextCategoryId]);
       }
-
-      setCustomCategory("");
     }
 
-    handleCloseModal();
+    setWordInput("");
+    handleCloseCategoryModal();
   };
 
   return (
     <ParentsScreenScaffold activeTab="home">
-      <View className="rounded-[30px] border border-black_4 bg-black_1 px-6 py-8">
-        <View className="h-12 w-12 items-center justify-center rounded-[16px] bg-[#F3F0E8]">
-          <PlusIcon color="#A3A3A3" height={22} width={22} />
-        </View>
+      <View className="gap-[25px]">
+        <View className="w-full rounded-[20px] border border-success_light bg-black_1 px-[18px] py-[18px]">
+          <Text className="typo-kid_20_b text-black_10">
+            추가할 단어 및 문장 입력
+          </Text>
 
-        <Text className="mt-5 typo-kid_23_b text-black_10">모달 컴포넌트</Text>
-        <Text className="mt-3 typo-tx_16_md text-black_8">
-          공통 베이스 위에 메시지형, 입력형, 선택형을 조합해서 쓰도록
-          구성했습니다. 이 화면에서 3가지 타입을 바로 확인할 수 있습니다.
-        </Text>
+          <InputBox
+            autoCapitalize="sentences"
+            autoCorrect={false}
+            className="h-[52px] rounded-[18px] border border-black_4 bg-black_1 typo-caption_14_md text-black_10"
+            onChangeText={setWordInput}
+            placeholder="단어 및 문장을 입력해주세요."
+            placeholderTextColor="#D9D9D9"
+            value={wordInput}
+          />
 
-        <View className="mt-8 gap-3">
           <Button
             fullWidth
-            label="기본 모달 보기"
-            onPress={() => {
-              setActiveModal("message");
-            }}
-            containerClassName="h-[54px] rounded-[20px]"
-            textClassName="typo-kid_16_b"
-          />
-          <Button
-            fullWidth
-            label="입력 모달 보기"
-            onPress={() => {
-              setActiveModal("input");
-            }}
-            variant="secondary"
-            containerClassName="h-[54px] rounded-[20px]"
-            textClassName="typo-kid_16_b"
-          />
-          <Button
-            fullWidth
-            label="카테고리 모달 보기"
-            onPress={() => {
-              setActiveModal("selection");
-            }}
+            containerClassName="mt-[10px] w-full"
+            label="입력하기"
+            onPress={handleOpenCategoryModal}
             variant="login"
-            containerClassName="h-[54px] rounded-[20px]"
-            textClassName="typo-kid_16_b"
           />
         </View>
-      </View>
 
-      <View className="mt-4 rounded-[30px] border border-black_4 bg-black_1 px-6 py-6">
-        <Text className="typo-kid_18_b text-black_10">현재 데모 상태</Text>
-        <Text className="mt-3 typo-tx_16_md text-black_8">
-          선택 카테고리: {selectedCategoryLabels || "없음"}
-        </Text>
-        <Text className="mt-2 typo-tx_16_md text-black_8">
-          입력값: {password || "없음"}
-        </Text>
+        <WordSection
+          label="추가할 단어를 골라주세요"
+          onWordPress={handleWordChipPress}
+          words={PICKABLE_WORDS}
+        />
 
-        <Button
-          fullWidth
-          label="홈으로 돌아가기"
-          onPress={() => {
-            router.replace("/parents/home");
-          }}
-          containerClassName="mt-6 h-[54px] rounded-[20px]"
-          textClassName="typo-kid_16_b"
+        <WordSection
+          label="추가 추천 단어"
+          onWordPress={handleWordChipPress}
+          words={RECOMMENDED_WORDS}
         />
       </View>
 
-      <MessageModal
-        onPrimaryActionPress={handleCloseModal}
-        onRequestClose={handleCloseModal}
-        primaryActionLabel="확인"
-        title="로그인 되었습니다."
-        visible={activeModal === "message"}
-      />
-
-      <InputModal
-        inputProps={{
-          autoCapitalize: "none",
-          autoCorrect: false,
-          placeholder: "비밀번호를 입력해주세요.",
-          secureTextEntry: true,
-        }}
-        onChangeText={setPassword}
-        onPrimaryActionPress={handleCloseModal}
-        onRequestClose={handleCloseModal}
-        primaryActionDisabled={!password.trim()}
-        primaryActionLabel="확인"
-        title="비밀번호를 입력해주세요."
-        value={password}
-        visible={activeModal === "input"}
-      />
-
       <SelectionModal
+        closeOnBackdropPress={false}
         inputProps={{
           placeholder: "새 카테고리 입력",
         }}
@@ -204,7 +344,7 @@ export function ParentsAddWordView() {
           handleToggleCategory(option.id);
         }}
         onPrimaryActionPress={handleConfirmCategory}
-        onRequestClose={handleCloseModal}
+        onRequestClose={handleCloseCategoryModal}
         options={categoryOptions.map((option) => ({
           id: option.id,
           label: option.label,
@@ -213,7 +353,7 @@ export function ParentsAddWordView() {
         }))}
         primaryActionLabel="확인"
         title={"어느 카테고리에\n추가하시겠습니까?"}
-        visible={activeModal === "selection"}
+        visible={isCategoryModalVisible}
       />
     </ParentsScreenScaffold>
   );
