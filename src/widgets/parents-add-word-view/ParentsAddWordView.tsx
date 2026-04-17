@@ -1,4 +1,13 @@
 import {
+  CARD_PART_OF_SPEECH,
+  CARD_SOURCE,
+  CARD_STATUS,
+  type WordCard,
+} from "@/features/word-card/api/wordCardApi";
+import {
+  type RecommendedWord,
+} from "@/features/word-recommendation/api/wordRecommendationApi";
+import {
   AppleIcon,
   BananaIcon,
   CarrotIcon,
@@ -19,10 +28,20 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { ParentsScreenScaffold } from "../parents-screen-scaffold/ParentsScreenScaffold";
 
-type WordOption = {
+type PickableWordOption = WordCard & {
   icon: ReactNode;
   key: string;
-  label: string;
+};
+
+type RecommendedWordOption = RecommendedWord & {
+  icon: ReactNode;
+  key: string;
+};
+
+type WordChipItem = {
+  icon: ReactNode;
+  key: string;
+  text: string;
 };
 
 type CategoryOption = {
@@ -30,89 +49,185 @@ type CategoryOption = {
   label: string;
 };
 
-const PICKABLE_WORDS: WordOption[] = [
+const PICKABLE_WORDS: PickableWordOption[] = [
   {
+    baby_card_id: 601,
+    card_id: 51,
     icon: <RobotIcon height={22} width={22} />,
+    image_url: null,
+    is_favorite: false,
     key: "robot",
-    label: "로봇",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "로봇",
+    usage_count: 9,
   },
   {
+    baby_card_id: 602,
+    card_id: 52,
     icon: <ToothIcon height={22} width={22} />,
+    image_url: null,
+    is_favorite: false,
     key: "tooth",
-    label: "양치",
+    part_of_speech: CARD_PART_OF_SPEECH.VERB,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "양치",
+    usage_count: 13,
   },
   {
+    baby_card_id: 603,
+    card_id: 11,
     icon: <AppleIcon height={22} width={22} />,
+    image_url: null,
+    is_favorite: true,
     key: "apple",
-    label: "사과",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "사과",
+    usage_count: 18,
   },
   {
+    baby_card_id: 604,
+    card_id: 13,
     icon: <BananaIcon height={22} width={22} />,
+    image_url: null,
+    is_favorite: false,
     key: "banana",
-    label: "바나나",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "바나나",
+    usage_count: 6,
   },
   {
+    baby_card_id: 605,
+    card_id: 10,
     icon: <CarrotIcon height={22} width={22} />,
+    image_url: null,
+    is_favorite: true,
     key: "carrot",
-    label: "당근",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "당근",
+    usage_count: 14,
   },
   {
+    baby_card_id: null,
+    card_id: 27,
     icon: <WritingIcon height={22} width={22} />,
+    image_url: null,
+    is_favorite: false,
     key: "writing",
-    label: "공책",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.DEFAULT,
+    text: "공책",
+    usage_count: 0,
   },
   {
+    baby_card_id: 606,
+    card_id: null,
     icon: <PencilIcon height={22} width={22} />,
+    image_url: null,
+    is_favorite: false,
     key: "pencil",
-    label: "연필",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.PARENT_CUSTOM,
+    status: CARD_STATUS.ACTIVE,
+    text: "연필",
+    usage_count: 3,
   },
   {
+    baby_card_id: 607,
+    card_id: null,
     icon: <StrawberryIcon height={22} width={22} />,
+    image_url: null,
+    is_favorite: false,
     key: "strawberry",
-    label: "딸기",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.PARENT_CUSTOM,
+    status: CARD_STATUS.ACTIVE,
+    text: "딸기",
+    usage_count: 5,
   },
 ];
 
-const RECOMMENDED_WORDS: WordOption[] = [
+const RECOMMENDED_WORDS: RecommendedWordOption[] = [
   {
+    baby_card_id: 701,
+    card_id: 40,
     icon: <RobotIcon height={22} width={22} />,
     key: "recommended-robot",
-    label: "로봇",
+    pos: CARD_PART_OF_SPEECH.NOUN,
+    system_score: 1.63,
+    text: "로봇",
   },
   {
+    baby_card_id: 702,
+    card_id: 41,
     icon: <ToothIcon height={22} width={22} />,
     key: "recommended-tooth",
-    label: "양치",
+    pos: CARD_PART_OF_SPEECH.VERB,
+    system_score: 1.41,
+    text: "양치",
   },
   {
+    baby_card_id: 703,
+    card_id: 42,
     icon: <AppleIcon height={22} width={22} />,
     key: "recommended-apple",
-    label: "사과",
+    pos: CARD_PART_OF_SPEECH.NOUN,
+    system_score: 1.32,
+    text: "사과",
   },
   {
+    baby_card_id: 704,
+    card_id: 43,
     icon: <BananaIcon height={22} width={22} />,
     key: "recommended-banana",
-    label: "바나나",
+    pos: CARD_PART_OF_SPEECH.NOUN,
+    system_score: 1.17,
+    text: "바나나",
   },
   {
+    baby_card_id: null,
+    card_id: 10,
     icon: <CarrotIcon height={22} width={22} />,
     key: "recommended-carrot",
-    label: "당근",
+    pos: CARD_PART_OF_SPEECH.NOUN,
+    system_score: 0.95,
+    text: "당근",
   },
   {
+    baby_card_id: 705,
+    card_id: null,
     icon: <WritingIcon height={22} width={22} />,
     key: "recommended-writing",
-    label: "공책",
+    pos: CARD_PART_OF_SPEECH.NOUN,
+    system_score: 0.89,
+    text: "공책",
   },
   {
+    baby_card_id: 706,
+    card_id: null,
     icon: <PencilIcon height={22} width={22} />,
     key: "recommended-pencil",
-    label: "연필",
+    pos: CARD_PART_OF_SPEECH.NOUN,
+    system_score: 0.77,
+    text: "연필",
   },
   {
+    baby_card_id: 707,
+    card_id: null,
     icon: <StrawberryIcon height={22} width={22} />,
     key: "recommended-strawberry",
-    label: "딸기",
+    pos: CARD_PART_OF_SPEECH.NOUN,
+    system_score: 0.73,
+    text: "딸기",
   },
 ];
 
@@ -144,12 +259,12 @@ function renderCategoryIcon(categoryId: string) {
 
 function WordChip({
   icon,
-  label,
+  text,
   onPress,
-}: Pick<WordOption, "icon" | "label"> & { onPress: () => void }) {
+}: Pick<WordChipItem, "icon" | "text"> & { onPress: () => void }) {
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={text}
       accessibilityRole="button"
       className="flex-row items-center self-start rounded-[15px] border border-black_4 bg-black_1 px-4 py-[11px]"
       onPress={onPress}
@@ -160,7 +275,7 @@ function WordChip({
       <View className="mr-[8px] h-[22px] w-[22px] items-center justify-center">
         {icon}
       </View>
-      <Text className="typo-kid_16_b text-black_10">{label}</Text>
+      <Text className="typo-kid_16_b text-black_10">{text}</Text>
     </Pressable>
   );
 }
@@ -180,7 +295,7 @@ function WordSection({
 }: {
   label: string;
   onWordPress: (word: string) => void;
-  words: WordOption[];
+  words: WordChipItem[];
 }) {
   return (
     <View className="w-full items-center">
@@ -192,9 +307,9 @@ function WordSection({
             <WordChip
               icon={word.icon}
               key={word.key}
-              label={word.label}
+              text={word.text}
               onPress={() => {
-                onWordPress(word.label);
+                onWordPress(word.text);
               }}
             />
           ))}

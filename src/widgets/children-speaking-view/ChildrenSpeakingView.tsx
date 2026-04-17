@@ -12,6 +12,12 @@ import {
   TalkIcon,
   WritingIcon,
 } from "@/shared/assets/icons";
+import {
+  CARD_PART_OF_SPEECH,
+  CARD_SOURCE,
+  CARD_STATUS,
+  type WordCard,
+} from "@/features/word-card/api/wordCardApi";
 import { BottomNavBar, Button, InputModal } from "@/shared/ui";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -24,51 +30,120 @@ function joinClasses(...classNames: (string | undefined | false | null)[]) {
   return classNames.filter(Boolean).join(" ");
 }
 
-const RECENT_WORDS = [
-  {
-    icon: <RobotIcon height={20} width={20} />,
-    key: "robot",
-    label: "로봇",
-  },
-  {
-    icon: <AppleIcon height={20} width={20} />,
-    key: "apple",
-    label: "사과",
-  },
-  {
-    icon: <CarrotIcon height={20} width={20} />,
-    key: "carrot",
-    label: "당근",
-  },
-  {
-    icon: <WritingIcon height={20} width={20} />,
-    key: "writing",
-    label: "공책",
-  },
-  {
-    icon: <PencilIcon height={20} width={20} />,
-    key: "pencil",
-    label: "연필",
-  },
-] as const;
+type KeywordWord = WordCard & {
+  icon: ReactNode;
+  key: string;
+};
 
-const FAVORITE_WORDS = [
+const RECENT_WORDS: KeywordWord[] = [
   {
+    baby_card_id: 302,
+    card_id: 40,
+    icon: <RobotIcon height={20} width={20} />,
+    image_url: null,
+    is_favorite: false,
+    key: "robot",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "로봇",
+    usage_count: 14,
+  },
+  {
+    baby_card_id: 303,
+    card_id: 11,
     icon: <AppleIcon height={20} width={20} />,
-    key: "favorite-apple",
-    label: "사과",
+    image_url: null,
+    is_favorite: false,
+    key: "apple",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "사과",
+    usage_count: 11,
   },
   {
+    baby_card_id: 304,
+    card_id: 12,
     icon: <CarrotIcon height={20} width={20} />,
-    key: "favorite-carrot",
-    label: "당근",
+    image_url: null,
+    is_favorite: false,
+    key: "carrot",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "당근",
+    usage_count: 8,
   },
   {
+    baby_card_id: null,
+    card_id: 27,
     icon: <WritingIcon height={20} width={20} />,
-    key: "favorite-writing",
-    label: "공책",
+    image_url: null,
+    is_favorite: false,
+    key: "writing",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.DEFAULT,
+    text: "공책",
+    usage_count: 0,
   },
-] as const;
+  {
+    baby_card_id: 305,
+    card_id: null,
+    icon: <PencilIcon height={20} width={20} />,
+    image_url: null,
+    is_favorite: false,
+    key: "pencil",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.PARENT_CUSTOM,
+    status: CARD_STATUS.ACTIVE,
+    text: "연필",
+    usage_count: 4,
+  },
+];
+
+const FAVORITE_WORDS: KeywordWord[] = [
+  {
+    baby_card_id: 303,
+    card_id: 11,
+    icon: <AppleIcon height={20} width={20} />,
+    image_url: null,
+    is_favorite: true,
+    key: "favorite-apple",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "사과",
+    usage_count: 11,
+  },
+  {
+    baby_card_id: 304,
+    card_id: 12,
+    icon: <CarrotIcon height={20} width={20} />,
+    image_url: null,
+    is_favorite: true,
+    key: "favorite-carrot",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.SYSTEM_DEFAULT,
+    status: CARD_STATUS.ACTIVE,
+    text: "당근",
+    usage_count: 8,
+  },
+  {
+    baby_card_id: 306,
+    card_id: null,
+    icon: <WritingIcon height={20} width={20} />,
+    image_url: null,
+    is_favorite: true,
+    key: "favorite-writing",
+    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+    source: CARD_SOURCE.PARENT_CUSTOM,
+    status: CARD_STATUS.ACTIVE,
+    text: "공책",
+    usage_count: 5,
+  },
+];
 
 const CATEGORY_ROWS = [
   [
@@ -116,19 +191,19 @@ const CATEGORY_ROWS = [
 type KeywordChipProps = {
   icon: ReactNode;
   isFavorite?: boolean;
-  label: string;
+  text: string;
   onPress?: () => void;
 };
 
 function KeywordChip({
   icon,
   isFavorite = false,
-  label,
+  text,
   onPress,
 }: KeywordChipProps) {
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={text}
       accessibilityRole="button"
       className="self-start flex-row items-center rounded-[18px] border border-black_4 bg-black_1 px-4 py-[11px]"
       onPress={onPress}
@@ -144,7 +219,7 @@ function KeywordChip({
       <View className="mr-[6px] h-5 w-5 items-center justify-center">
         {icon}
       </View>
-      <Text className="typo-tx_14_bd text-black_10">{label}</Text>
+      <Text className="typo-tx_14_bd text-black_10">{text}</Text>
     </Pressable>
   );
 }
@@ -232,11 +307,11 @@ export function ChildrenSpeakingView() {
 
             <View className="mt-5 rounded-[22px] border border-yellow_3 bg-black_1 px-[18px] py-[18px]">
               <View className="flex-row flex-wrap gap-3">
-                {RECENT_WORDS.map(({ icon, key, label }) => (
+                {RECENT_WORDS.map(({ icon, key, text }) => (
                   <KeywordChip
                     icon={icon}
                     key={key}
-                    label={label}
+                    text={text}
                     onPress={() => undefined}
                   />
                 ))}
@@ -246,12 +321,12 @@ export function ChildrenSpeakingView() {
             <View className="mt-8">
               <Text className="typo-kid_20_b text-black_10">즐겨찾기</Text>
               <View className="flex-row flex-wrap gap-3 mt-5">
-                {FAVORITE_WORDS.map(({ icon, key, label }) => (
+                {FAVORITE_WORDS.map(({ icon, is_favorite, key, text }) => (
                   <KeywordChip
                     icon={icon}
-                    isFavorite
+                    isFavorite={is_favorite}
                     key={key}
-                    label={label}
+                    text={text}
                     onPress={() => undefined}
                   />
                 ))}

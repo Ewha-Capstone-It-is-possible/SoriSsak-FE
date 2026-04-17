@@ -1,4 +1,10 @@
 import {
+  CARD_PART_OF_SPEECH,
+  CARD_SOURCE,
+  CARD_STATUS,
+  type WordCard,
+} from "@/features/word-card/api/wordCardApi";
+import {
   BananaIcon,
   CarrotIcon,
   CryingIcon,
@@ -28,8 +34,8 @@ import { ParentsScreenScaffold } from "../parents-screen-scaffold/ParentsScreenS
 
 type ParentWordChipProps = {
   icon: ReactNode;
-  isPinned?: boolean;
-  label: string;
+  isFavorite?: boolean;
+  text: string;
 };
 
 type ParentSectionActionButtonProps = {
@@ -42,12 +48,12 @@ type ParentWordSection = {
   icon: ReactNode;
   key: string;
   title: string;
-  words: {
-    icon: ReactNode;
-    isPinned?: boolean;
-    key: string;
-    label: string;
-  }[];
+  words: ParentManagedWord[];
+};
+
+type ParentManagedWord = WordCard & {
+  icon: ReactNode;
+  key: string;
 };
 
 type CategoryOption = {
@@ -62,20 +68,43 @@ const PARENT_HOME_SECTIONS: ParentWordSection[] = [
     title: "음식",
     words: [
       {
+        baby_card_id: 501,
+        card_id: 10,
         icon: <CarrotIcon height={20} width={20} />,
-        isPinned: true,
+        image_url: null,
+        is_favorite: true,
         key: "carrot",
-        label: "당근",
+        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+        source: CARD_SOURCE.SYSTEM_DEFAULT,
+        status: CARD_STATUS.ACTIVE,
+        text: "당근",
+        usage_count: 19,
       },
       {
+        baby_card_id: 502,
+        card_id: 13,
         icon: <BananaIcon height={20} width={20} />,
+        image_url: null,
+        is_favorite: false,
         key: "banana",
-        label: "바나나",
+        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+        source: CARD_SOURCE.SYSTEM_DEFAULT,
+        status: CARD_STATUS.ACTIVE,
+        text: "바나나",
+        usage_count: 7,
       },
       {
+        baby_card_id: 503,
+        card_id: null,
         icon: <StrawberryIcon height={20} width={20} />,
+        image_url: null,
+        is_favorite: false,
         key: "strawberry",
-        label: "딸기",
+        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+        source: CARD_SOURCE.PARENT_CUSTOM,
+        status: CARD_STATUS.ACTIVE,
+        text: "딸기",
+        usage_count: 4,
       },
     ],
   },
@@ -85,25 +114,56 @@ const PARENT_HOME_SECTIONS: ParentWordSection[] = [
     title: "가족",
     words: [
       {
+        baby_card_id: 504,
+        card_id: 22,
         icon: <MomIcon height={20} width={20} />,
-        isPinned: true,
+        image_url: null,
+        is_favorite: true,
         key: "mom",
-        label: "엄마",
+        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+        source: CARD_SOURCE.SYSTEM_DEFAULT,
+        status: CARD_STATUS.ACTIVE,
+        text: "엄마",
+        usage_count: 21,
       },
       {
+        baby_card_id: 505,
+        card_id: 23,
         icon: <DadIcon height={20} width={20} />,
+        image_url: null,
+        is_favorite: false,
         key: "dad",
-        label: "아빠",
+        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+        source: CARD_SOURCE.SYSTEM_DEFAULT,
+        status: CARD_STATUS.ACTIVE,
+        text: "아빠",
+        usage_count: 16,
       },
       {
+        baby_card_id: null,
+        card_id: 24,
         icon: <SonIcon height={20} width={20} />,
+        image_url: null,
+        is_favorite: false,
         key: "brother",
-        label: "오빠",
+        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+        source: CARD_SOURCE.SYSTEM_DEFAULT,
+        status: CARD_STATUS.DEFAULT,
+        text: "오빠",
+        usage_count: 0,
       },
       {
+        baby_card_id: 506,
+        card_id: null,
         icon: <SisterIcon height={20} width={20} />,
+        image_url: null,
+        is_favorite: false,
         key: "sister",
-        label: "누나",
+        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+        source: CARD_SOURCE.PARENT_CUSTOM,
+        status: CARD_STATUS.ACTIVE,
+        text: "누나",
+        usage_count: 5,
       },
     ],
   },
@@ -113,20 +173,43 @@ const PARENT_HOME_SECTIONS: ParentWordSection[] = [
     title: "감정",
     words: [
       {
+        baby_card_id: 507,
+        card_id: 31,
         icon: <CryingIcon height={20} width={20} />,
-        isPinned: true,
+        image_url: null,
+        is_favorite: true,
         key: "sadness",
-        label: "슬픔",
+        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+        source: CARD_SOURCE.SYSTEM_DEFAULT,
+        status: CARD_STATUS.ACTIVE,
+        text: "슬픔",
+        usage_count: 6,
       },
       {
+        baby_card_id: 508,
+        card_id: null,
         icon: <HappinessIcon height={20} width={20} />,
+        image_url: null,
+        is_favorite: false,
         key: "happiness",
-        label: "행복",
+        part_of_speech: CARD_PART_OF_SPEECH.ADJECTIVE,
+        source: CARD_SOURCE.PARENT_CUSTOM,
+        status: CARD_STATUS.ACTIVE,
+        text: "행복",
+        usage_count: 3,
       },
       {
+        baby_card_id: 509,
+        card_id: null,
         icon: <LoveIcon height={20} width={20} />,
+        image_url: null,
+        is_favorite: false,
         key: "love",
-        label: "사랑",
+        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
+        source: CARD_SOURCE.PARENT_CUSTOM,
+        status: CARD_STATUS.ACTIVE,
+        text: "사랑",
+        usage_count: 2,
       },
     ],
   },
@@ -180,12 +263,12 @@ function ParentSectionActionButton({
 
 function ParentWordChip({
   icon,
-  isPinned = false,
-  label,
+  isFavorite = false,
+  text,
 }: ParentWordChipProps) {
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={text}
       accessibilityRole="button"
       className="min-h-[54px] flex-row items-center rounded-[20px] border border-black_4 bg-black_1 px-[14px] py-[12px]"
       style={({ pressed }) => ({
@@ -194,7 +277,7 @@ function ParentWordChip({
       })}
     >
       <View className="mr-[8px] h-[22px] w-[22px] items-center justify-center">
-        {isPinned ? (
+        {isFavorite ? (
           <StarFillIcon color="#06D66A" height={22} width={22} />
         ) : (
           <StarIcon color="#06D66A" height={22} width={22} />
@@ -203,7 +286,7 @@ function ParentWordChip({
       <View className="mr-[6px] h-5 w-5 items-center justify-center">
         {icon}
       </View>
-      <Text className="typo-kid_16_b text-black_10">{label}</Text>
+      <Text className="typo-kid_16_b text-black_10">{text}</Text>
     </Pressable>
   );
 }
@@ -331,9 +414,9 @@ export function ParentsHomeView() {
               {words.map((word) => (
                 <ParentWordChip
                   icon={word.icon}
-                  isPinned={word.isPinned}
+                  isFavorite={word.is_favorite}
                   key={word.key}
-                  label={word.label}
+                  text={word.text}
                 />
               ))}
             </View>
