@@ -1,8 +1,4 @@
-import {
-  BannerReportIcon,
-  HomeIcon,
-  SetIcon,
-} from "@/shared/assets/icons";
+import { BannerReportIcon, HomeIcon, SetIcon } from "@/shared/assets/icons";
 import { BottomNavBar } from "@/shared/ui";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
@@ -73,7 +69,7 @@ export function ParentsBottomNav({ activeTab }: ParentsBottomNavProps) {
           />
         }
         isActive={activeTab === "statistics"}
-        label="통계"
+        label="리포트"
         onPress={() => {
           router.replace("/parents/statistics");
         }}
