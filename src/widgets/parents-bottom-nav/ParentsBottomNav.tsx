@@ -1,8 +1,4 @@
-import {
-  BannerReportIcon,
-  HomeIcon,
-  SetIcon,
-} from "@/shared/assets/icons";
+import { BannerReportIcon, HomeIcon, SetIcon } from "@/shared/assets/icons";
 import { BottomNavBar } from "@/shared/ui";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
@@ -36,13 +32,13 @@ function ParentTabButton({
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ selected: isActive }}
-      className="flex-1 items-center justify-center"
+      className="items-center justify-center flex-1"
       onPress={onPress}
       style={({ pressed }) => ({
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      <View className="h-6 w-6 items-center justify-center">{icon}</View>
+      <View className="items-center justify-center w-6 h-6">{icon}</View>
       <Text
         className={joinClasses(
           "mt-[10px] typo-kid_14_b",
