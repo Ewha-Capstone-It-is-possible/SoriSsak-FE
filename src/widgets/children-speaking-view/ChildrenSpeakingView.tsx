@@ -260,6 +260,7 @@ export function ChildrenSpeakingView() {
   const [parentPassword, setParentPassword] = useState("");
   const [isParentModeModalVisible, setIsParentModeModalVisible] =
     useState(false);
+  const [selectedWords, setSelectedWords] = useState<KeywordWord[]>([]);
 
   const handleOpenParentModeModal = () => {
     setIsParentModeModalVisible(true);
@@ -273,6 +274,26 @@ export function ChildrenSpeakingView() {
   const handleConfirmParentMode = () => {
     handleCloseParentModeModal();
     router.replace("/parents/home");
+  };
+
+  const handleSelectWord = (word: KeywordWord) => {
+    setSelectedWords((currentWords) => {
+      const hasWord = currentWords.some(
+        (currentWord) => currentWord.text === word.text,
+      );
+
+      if (hasWord) {
+        return currentWords;
+      }
+
+      return [...currentWords, word];
+    });
+  };
+
+  const handleRemoveSelectedWord = (text: string) => {
+    setSelectedWords((currentWords) =>
+      currentWords.filter((currentWord) => currentWord.text !== text),
+    );
   };
 
   return (
@@ -306,28 +327,51 @@ export function ChildrenSpeakingView() {
             </Pressable>
 
             <View className="mt-5 rounded-[22px] border border-yellow_3 bg-black_1 px-[18px] py-[18px]">
-              <View className="flex-row flex-wrap gap-3">
-                {RECENT_WORDS.map(({ icon, key, text }) => (
+              <Text className="typo-caption_14_rg text-black_7">
+                선택한 단어
+              </Text>
+              {selectedWords.length > 0 ? (
+                <View className="mt-3 flex-row flex-wrap gap-3">
+                  {selectedWords.map(({ icon, text }) => (
+                    <KeywordChip
+                      icon={icon}
+                      key={`selected-${text}`}
+                      text={text}
+                      onPress={() => handleRemoveSelectedWord(text)}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <Text className="mt-3 typo-caption_14_rg text-black_6">
+                  아래 단어를 누르면 여기에 차례대로 담겨요.
+                </Text>
+              )}
+            </View>
+
+            <View className="mt-8">
+              <Text className="typo-kid_20_b text-black_10">즐겨찾기</Text>
+              <View className="flex-row flex-wrap gap-3 mt-5">
+                {FAVORITE_WORDS.map((word) => (
                   <KeywordChip
-                    icon={icon}
-                    key={key}
-                    text={text}
-                    onPress={() => undefined}
+                    icon={word.icon}
+                    isFavorite={word.is_favorite}
+                    key={word.key}
+                    text={word.text}
+                    onPress={() => handleSelectWord(word)}
                   />
                 ))}
               </View>
             </View>
 
             <View className="mt-8">
-              <Text className="typo-kid_20_b text-black_10">즐겨찾기</Text>
+              <Text className="typo-kid_20_b text-black_10">최근 단어</Text>
               <View className="flex-row flex-wrap gap-3 mt-5">
-                {FAVORITE_WORDS.map(({ icon, is_favorite, key, text }) => (
+                {RECENT_WORDS.map((word) => (
                   <KeywordChip
-                    icon={icon}
-                    isFavorite={is_favorite}
-                    key={key}
-                    text={text}
-                    onPress={() => undefined}
+                    icon={word.icon}
+                    key={word.key}
+                    text={word.text}
+                    onPress={() => handleSelectWord(word)}
                   />
                 ))}
               </View>
