@@ -22,8 +22,14 @@ function resolveContainerClassName(
   isSelected: boolean,
   disabled: boolean,
 ) {
+  if (disabled) {
+    return variant === "outline" || variant === "secondary"
+      ? "border border-black_6 bg-black_6"
+      : "bg-black_6";
+  }
+
   if (variant === "login") {
-    return disabled ? "bg-yellow_3" : "bg-success_light";
+    return "bg-success_light";
   }
 
   if (variant === "outline") {
@@ -44,8 +50,12 @@ function resolveTextClassName(
   isSelected: boolean,
   disabled: boolean,
 ) {
+  if (disabled) {
+    return "text-black_1";
+  }
+
   if (variant === "login") {
-    return disabled ? "text-black_10" : "text-black_1";
+    return "text-black_1";
   }
 
   if (variant === "outline") {
@@ -89,12 +99,12 @@ export function Button({
           opacity:
             variant === "login"
               ? isDisabled
-                ? 0.45
+                ? 1
                 : state.pressed
                   ? 0.88
                   : 1
               : isDisabled
-                ? 0.45
+                ? 1
                 : state.pressed
                   ? 0.8
                   : 1,
