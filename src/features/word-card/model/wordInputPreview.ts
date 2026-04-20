@@ -46,14 +46,25 @@ const PICNIC_WORD = createMockWordPreviewItem(
   PARENTS_WORD_ICON_KEY.STRAWBERRY,
   CARD_PART_OF_SPEECH.NOUN,
 );
-const WANT_TO_DRINK_WORD = createMockWordPreviewItem(
-  "want-to-drink",
-  "마시고 싶어요",
+const WATCH_WORD = createMockWordPreviewItem(
+  "watch",
+  "보다",
+  PARENTS_WORD_ICON_KEY.PENCIL,
+  CARD_PART_OF_SPEECH.VERB,
+);
+const DRINK_WORD = createMockWordPreviewItem(
+  "drink",
+  "마시다",
   PARENTS_WORD_ICON_KEY.PENCIL,
   CARD_PART_OF_SPEECH.VERB,
 );
 
 const MOCK_WORD_RULES: MockWordRule[] = [
+  {
+    pattern: /보면서/,
+    pickableWord: WATCH_WORD,
+    recommendedWords: [],
+  },
   {
     pattern: /뽀로로/,
     pickableWord: PORORO_WORD,
@@ -79,7 +90,7 @@ const MOCK_WORD_RULES: MockWordRule[] = [
     ],
   },
   {
-    pattern: /피크닉/,
+    pattern: /피[크그]닉/,
     pickableWord: PICNIC_WORD,
     recommendedWords: [
       createMockWordPreviewItem(
@@ -104,7 +115,7 @@ const MOCK_WORD_RULES: MockWordRule[] = [
   },
   {
     pattern: /마시고\s*싶어요/,
-    pickableWord: WANT_TO_DRINK_WORD,
+    pickableWord: DRINK_WORD,
     recommendedWords: [
       createMockWordPreviewItem(
         "water",
@@ -144,6 +155,8 @@ const GENERIC_TOKEN_STOPWORDS = new Set([
   "하고",
 ]);
 
+const WANT_TO_VERB_PATTERN = /([가-힣]+?)고\s*싶어요/g;
+
 function normalizeInputText(value: string) {
   return value.trim().replace(/\s+/g, " ");
 }
@@ -165,6 +178,35 @@ function dedupePreviewWords(words: MockWordPreviewItem[]) {
   });
 }
 
+function buildBaseFormVerbWords(input: string) {
+  const verbWords: MockWordPreviewItem[] = [];
+  const regex = new RegExp(WANT_TO_VERB_PATTERN);
+  let match = regex.exec(input);
+
+  while (match) {
+    const stem = match[1]?.trim();
+
+    if (stem) {
+      verbWords.push(
+        createMockWordPreviewItem(
+          `base-verb-${stem}-${verbWords.length}`,
+          `${stem}다`,
+          PARENTS_WORD_ICON_KEY.PENCIL,
+          CARD_PART_OF_SPEECH.VERB,
+        ),
+      );
+    }
+
+    match = regex.exec(input);
+  }
+
+  return verbWords;
+}
+
+function removeBaseFormVerbPhrases(input: string) {
+  return normalizeInputText(input.replace(WANT_TO_VERB_PATTERN, " "));
+}
+
 export function findMockWordPreviewItem(text: string) {
   return MOCK_WORD_INDEX.get(normalizeInputText(text)) ?? null;
 }
@@ -182,14 +224,20 @@ export function buildMockWordInputPreview(input: string): {
     };
   }
 
+  const baseFormVerbWords = buildBaseFormVerbWords(normalizedInput);
+  const inputWithoutVerbPhrases = removeBaseFormVerbPhrases(normalizedInput);
   const matchedRules = MOCK_WORD_RULES.filter((rule) =>
     rule.pattern.test(normalizedInput),
   );
+  const inputWithoutMatchedRules = matchedRules.reduce(
+    (currentInput, rule) => normalizeInputText(currentInput.replace(rule.pattern, " ")),
+    inputWithoutVerbPhrases,
+  );
   const matchedPickableWords = matchedRules.map((rule) => rule.pickableWord);
   const matchedPickableTexts = new Set(
-    matchedPickableWords.map((word) => word.text),
+    [...matchedPickableWords, ...baseFormVerbWords].map((word) => word.text),
   );
-  const fallbackWords = normalizedInput
+  const fallbackWords = inputWithoutMatchedRules
     .split(/\s+/)
     .map(cleanToken)
     .filter(Boolean)
@@ -205,6 +253,7 @@ export function buildMockWordInputPreview(input: string): {
     );
   const pickableWords = dedupePreviewWords([
     ...matchedPickableWords,
+    ...baseFormVerbWords,
     ...fallbackWords,
   ]);
   const pickableTexts = new Set(pickableWords.map((word) => word.text));
