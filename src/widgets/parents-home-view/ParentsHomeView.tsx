@@ -1,30 +1,18 @@
 import {
-  CARD_PART_OF_SPEECH,
-  CARD_SOURCE,
-  CARD_STATUS,
-  type WordCard,
-} from "@/features/word-card/api/wordCardApi";
+  buildParentsWordSections,
+  ensureParentsWordCategory,
+  useParentsWordStore,
+} from "@/features/word-card/model/parentsWordStore";
 import {
-  BananaIcon,
-  CarrotIcon,
-  CryingIcon,
-  DadIcon,
+  renderParentsCategoryIcon,
+  renderParentsWordIcon,
+} from "@/features/word-card/model/parentsWordVisuals";
+import {
   DeleteIcon,
-  DovesIcon,
-  FamilyIcon,
-  GroceryIcon,
-  HappinessIcon,
-  HomeIcon,
-  LoveIcon,
-  MomIcon,
   PencilIcon,
   PlusIcon,
-  SisterIcon,
-  SonIcon,
-  SportsIcon,
   StarFillIcon,
   StarIcon,
-  StrawberryIcon,
 } from "@/shared/assets/icons";
 import { Button, SelectionModal } from "@/shared/ui";
 import { router } from "expo-router";
@@ -43,203 +31,6 @@ type ParentSectionActionButtonProps = {
   icon: ReactNode;
   onPress?: () => void;
 };
-
-type ParentWordSection = {
-  icon: ReactNode;
-  key: string;
-  title: string;
-  words: ParentManagedWord[];
-};
-
-type ParentManagedWord = WordCard & {
-  icon: ReactNode;
-  key: string;
-};
-
-type CategoryOption = {
-  id: string;
-  label: string;
-};
-
-const PARENT_HOME_SECTIONS: ParentWordSection[] = [
-  {
-    icon: <GroceryIcon height={26} width={26} />,
-    key: "food",
-    title: "음식",
-    words: [
-      {
-        baby_card_id: 501,
-        card_id: 10,
-        icon: <CarrotIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: true,
-        key: "carrot",
-        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-        source: CARD_SOURCE.SYSTEM_DEFAULT,
-        status: CARD_STATUS.ACTIVE,
-        text: "당근",
-        usage_count: 19,
-      },
-      {
-        baby_card_id: 502,
-        card_id: 13,
-        icon: <BananaIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: false,
-        key: "banana",
-        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-        source: CARD_SOURCE.SYSTEM_DEFAULT,
-        status: CARD_STATUS.ACTIVE,
-        text: "바나나",
-        usage_count: 7,
-      },
-      {
-        baby_card_id: 503,
-        card_id: null,
-        icon: <StrawberryIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: false,
-        key: "strawberry",
-        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-        source: CARD_SOURCE.PARENT_CUSTOM,
-        status: CARD_STATUS.ACTIVE,
-        text: "딸기",
-        usage_count: 4,
-      },
-    ],
-  },
-  {
-    icon: <FamilyIcon height={26} width={26} />,
-    key: "family",
-    title: "가족",
-    words: [
-      {
-        baby_card_id: 504,
-        card_id: 22,
-        icon: <MomIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: true,
-        key: "mom",
-        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-        source: CARD_SOURCE.SYSTEM_DEFAULT,
-        status: CARD_STATUS.ACTIVE,
-        text: "엄마",
-        usage_count: 21,
-      },
-      {
-        baby_card_id: 505,
-        card_id: 23,
-        icon: <DadIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: false,
-        key: "dad",
-        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-        source: CARD_SOURCE.SYSTEM_DEFAULT,
-        status: CARD_STATUS.ACTIVE,
-        text: "아빠",
-        usage_count: 16,
-      },
-      {
-        baby_card_id: null,
-        card_id: 24,
-        icon: <SonIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: false,
-        key: "brother",
-        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-        source: CARD_SOURCE.SYSTEM_DEFAULT,
-        status: CARD_STATUS.DEFAULT,
-        text: "오빠",
-        usage_count: 0,
-      },
-      {
-        baby_card_id: 506,
-        card_id: null,
-        icon: <SisterIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: false,
-        key: "sister",
-        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-        source: CARD_SOURCE.PARENT_CUSTOM,
-        status: CARD_STATUS.ACTIVE,
-        text: "누나",
-        usage_count: 5,
-      },
-    ],
-  },
-  {
-    icon: <DovesIcon height={26} width={26} />,
-    key: "emotion",
-    title: "감정",
-    words: [
-      {
-        baby_card_id: 507,
-        card_id: 31,
-        icon: <CryingIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: true,
-        key: "sadness",
-        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-        source: CARD_SOURCE.SYSTEM_DEFAULT,
-        status: CARD_STATUS.ACTIVE,
-        text: "슬픔",
-        usage_count: 6,
-      },
-      {
-        baby_card_id: 508,
-        card_id: null,
-        icon: <HappinessIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: false,
-        key: "happiness",
-        part_of_speech: CARD_PART_OF_SPEECH.ADJECTIVE,
-        source: CARD_SOURCE.PARENT_CUSTOM,
-        status: CARD_STATUS.ACTIVE,
-        text: "행복",
-        usage_count: 3,
-      },
-      {
-        baby_card_id: 509,
-        card_id: null,
-        icon: <LoveIcon height={20} width={20} />,
-        image_url: null,
-        is_favorite: false,
-        key: "love",
-        part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-        source: CARD_SOURCE.PARENT_CUSTOM,
-        status: CARD_STATUS.ACTIVE,
-        text: "사랑",
-        usage_count: 2,
-      },
-    ],
-  },
-];
-
-const INITIAL_CATEGORY_OPTIONS: CategoryOption[] = [
-  { id: "family", label: "가족" },
-  { id: "food", label: "음식" },
-  { id: "emotion", label: "감정" },
-  { id: "activity", label: "활동" },
-  { id: "place", label: "장소" },
-  { id: "object", label: "물건" },
-];
-
-function renderCategoryIcon(categoryId: string) {
-  switch (categoryId) {
-    case "family":
-      return <FamilyIcon height={28} width={28} />;
-    case "food":
-      return <GroceryIcon height={28} width={28} />;
-    case "emotion":
-      return <DovesIcon height={28} width={28} />;
-    case "activity":
-      return <SportsIcon height={28} width={28} />;
-    case "place":
-      return <HomeIcon height={28} width={28} />;
-    default:
-      return <PencilIcon height={28} width={28} />;
-  }
-}
 
 function ParentSectionActionButton({
   accessibilityLabel,
@@ -292,10 +83,9 @@ function ParentWordChip({
 }
 
 export function ParentsHomeView() {
+  const { categories, words } = useParentsWordStore();
+  const sections = buildParentsWordSections({ categories, words });
   const [customCategory, setCustomCategory] = useState("");
-  const [categoryOptions, setCategoryOptions] = useState(
-    INITIAL_CATEGORY_OPTIONS,
-  );
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [isCategoryModalVisible, setIsCategoryModalVisible] = useState(false);
 
@@ -323,46 +113,27 @@ export function ParentsHomeView() {
   };
 
   const handleConfirmCategory = () => {
-    const trimmedCategory = customCategory.trim();
-    let nextSelectedCategoryIds = selectedCategoryIds;
+    let resolvedCategoryIds = [...selectedCategoryIds];
 
-    if (trimmedCategory) {
-      const normalizedLabel = trimmedCategory.toLowerCase();
-      const existingOption = categoryOptions.find(
-        (option) => option.label.toLowerCase() === normalizedLabel,
-      );
+    if (customCategory.trim()) {
+      const ensuredCategory = ensureParentsWordCategory(customCategory);
 
-      if (existingOption) {
-        nextSelectedCategoryIds = selectedCategoryIds.includes(
-          existingOption.id,
-        )
-          ? selectedCategoryIds
-          : [...selectedCategoryIds, existingOption.id];
-      } else {
-        const nextCategoryId = `custom-${normalizedLabel.replace(/\s+/g, "-")}`;
-
-        setCategoryOptions((prev) => [
-          ...prev,
-          {
-            id: nextCategoryId,
-            label: trimmedCategory,
-          },
-        ]);
-        nextSelectedCategoryIds = [...selectedCategoryIds, nextCategoryId];
+      if (ensuredCategory) {
+        resolvedCategoryIds = Array.from(
+          new Set([...resolvedCategoryIds, ensuredCategory.id]),
+        );
       }
     }
 
-    handleCloseCategoryModal();
-
-    if (nextSelectedCategoryIds.length > 0) {
-      router.push({
-        pathname: "/parents/home/add-word",
-        params: { categoryIds: nextSelectedCategoryIds.join(",") },
-      });
+    if (resolvedCategoryIds.length === 0) {
       return;
     }
 
-    router.push("/parents/home/add-word");
+    handleCloseCategoryModal();
+    router.push({
+      pathname: "/parents/home/add-word",
+      params: { categoryIds: resolvedCategoryIds.join(",") },
+    });
   };
 
   return (
@@ -375,7 +146,7 @@ export function ParentsHomeView() {
           variant="login"
         />
 
-        {PARENT_HOME_SECTIONS.map(({ icon, key, title, words }) => (
+        {sections.map(({ key, title, words: sectionWords }) => (
           <View
             className="rounded-[30px] border border-black_4 bg-black_1 px-5 py-5"
             key={key}
@@ -383,7 +154,7 @@ export function ParentsHomeView() {
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
                 <View className="mr-3 h-[26px] w-[26px] items-center justify-center">
-                  {icon}
+                  {renderParentsCategoryIcon(key, 26)}
                 </View>
                 <Text className="typo-kid_20_b text-black_10">{title}</Text>
                 <Text className="ml-2 typo-caption_14_md text-black_6">
@@ -411,9 +182,9 @@ export function ParentsHomeView() {
             </View>
 
             <View className="mt-5 flex-row flex-wrap gap-3">
-              {words.map((word) => (
+              {sectionWords.map((word) => (
                 <ParentWordChip
-                  icon={word.icon}
+                  icon={renderParentsWordIcon(word.iconKey, 20)}
                   isFavorite={word.is_favorite}
                   key={word.key}
                   text={word.text}
@@ -436,12 +207,15 @@ export function ParentsHomeView() {
         }}
         onPrimaryActionPress={handleConfirmCategory}
         onRequestClose={handleCloseCategoryModal}
-        options={categoryOptions.map((option) => ({
-          id: option.id,
-          label: option.label,
-          leading: renderCategoryIcon(option.id),
-          selected: selectedCategoryIds.includes(option.id),
+        options={categories.map((category) => ({
+          id: category.id,
+          label: category.label,
+          leading: renderParentsCategoryIcon(category.id),
+          selected: selectedCategoryIds.includes(category.id),
         }))}
+        primaryActionDisabled={
+          selectedCategoryIds.length === 0 && !customCategory.trim()
+        }
         primaryActionLabel="확인"
         title={"어느 카테고리에\n추가하시겠습니까?"}
         visible={isCategoryModalVisible}

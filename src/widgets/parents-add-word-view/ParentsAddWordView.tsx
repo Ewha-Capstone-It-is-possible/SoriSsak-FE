@@ -1,260 +1,49 @@
 import {
-  CARD_PART_OF_SPEECH,
-  CARD_SOURCE,
-  CARD_STATUS,
-  type WordCard,
-} from "@/features/word-card/api/wordCardApi";
+  addParentsManagedWord,
+  useParentsWordStore,
+} from "@/features/word-card/model/parentsWordStore";
 import {
-  type RecommendedWord,
-} from "@/features/word-recommendation/api/wordRecommendationApi";
+  buildMockWordInputPreview,
+  type MockWordPreviewItem,
+} from "@/features/word-card/model/wordInputPreview";
 import {
-  AppleIcon,
-  BananaIcon,
-  CarrotIcon,
-  DovesIcon,
-  FamilyIcon,
-  GroceryIcon,
-  HomeIcon,
-  PencilIcon,
-  RobotIcon,
-  SportsIcon,
-  StrawberryIcon,
-  ToothIcon,
-  WritingIcon,
-} from "@/shared/assets/icons";
-import { Button, InputBox, SelectionModal } from "@/shared/ui";
-import { useLocalSearchParams } from "expo-router";
+  PARENTS_WORD_ICON_KEY,
+  renderParentsCategoryIcon,
+  renderParentsWordIcon,
+} from "@/features/word-card/model/parentsWordVisuals";
+import {
+  Button,
+  Header,
+  InputBox,
+  MessageModal,
+  SelectionModal,
+} from "@/shared/ui";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { ParentsScreenScaffold } from "../parents-screen-scaffold/ParentsScreenScaffold";
-
-type PickableWordOption = WordCard & {
-  icon: ReactNode;
-  key: string;
-};
-
-type RecommendedWordOption = RecommendedWord & {
-  icon: ReactNode;
-  key: string;
-};
 
 type WordChipItem = {
   icon: ReactNode;
+  iconKey: typeof PARENTS_WORD_ICON_KEY[keyof typeof PARENTS_WORD_ICON_KEY];
   key: string;
+  partOfSpeech: MockWordPreviewItem["partOfSpeech"];
   text: string;
 };
 
-type CategoryOption = {
-  id: string;
-  label: string;
-};
-
-const PICKABLE_WORDS: PickableWordOption[] = [
-  {
-    baby_card_id: 601,
-    card_id: 51,
-    icon: <RobotIcon height={22} width={22} />,
-    image_url: null,
-    is_favorite: false,
-    key: "robot",
-    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-    source: CARD_SOURCE.SYSTEM_DEFAULT,
-    status: CARD_STATUS.ACTIVE,
-    text: "로봇",
-    usage_count: 9,
-  },
-  {
-    baby_card_id: 602,
-    card_id: 52,
-    icon: <ToothIcon height={22} width={22} />,
-    image_url: null,
-    is_favorite: false,
-    key: "tooth",
-    part_of_speech: CARD_PART_OF_SPEECH.VERB,
-    source: CARD_SOURCE.SYSTEM_DEFAULT,
-    status: CARD_STATUS.ACTIVE,
-    text: "양치",
-    usage_count: 13,
-  },
-  {
-    baby_card_id: 603,
-    card_id: 11,
-    icon: <AppleIcon height={22} width={22} />,
-    image_url: null,
-    is_favorite: true,
-    key: "apple",
-    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-    source: CARD_SOURCE.SYSTEM_DEFAULT,
-    status: CARD_STATUS.ACTIVE,
-    text: "사과",
-    usage_count: 18,
-  },
-  {
-    baby_card_id: 604,
-    card_id: 13,
-    icon: <BananaIcon height={22} width={22} />,
-    image_url: null,
-    is_favorite: false,
-    key: "banana",
-    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-    source: CARD_SOURCE.SYSTEM_DEFAULT,
-    status: CARD_STATUS.ACTIVE,
-    text: "바나나",
-    usage_count: 6,
-  },
-  {
-    baby_card_id: 605,
-    card_id: 10,
-    icon: <CarrotIcon height={22} width={22} />,
-    image_url: null,
-    is_favorite: true,
-    key: "carrot",
-    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-    source: CARD_SOURCE.SYSTEM_DEFAULT,
-    status: CARD_STATUS.ACTIVE,
-    text: "당근",
-    usage_count: 14,
-  },
-  {
-    baby_card_id: null,
-    card_id: 27,
-    icon: <WritingIcon height={22} width={22} />,
-    image_url: null,
-    is_favorite: false,
-    key: "writing",
-    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-    source: CARD_SOURCE.SYSTEM_DEFAULT,
-    status: CARD_STATUS.DEFAULT,
-    text: "공책",
-    usage_count: 0,
-  },
-  {
-    baby_card_id: 606,
-    card_id: null,
-    icon: <PencilIcon height={22} width={22} />,
-    image_url: null,
-    is_favorite: false,
-    key: "pencil",
-    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-    source: CARD_SOURCE.PARENT_CUSTOM,
-    status: CARD_STATUS.ACTIVE,
-    text: "연필",
-    usage_count: 3,
-  },
-  {
-    baby_card_id: 607,
-    card_id: null,
-    icon: <StrawberryIcon height={22} width={22} />,
-    image_url: null,
-    is_favorite: false,
-    key: "strawberry",
-    part_of_speech: CARD_PART_OF_SPEECH.NOUN,
-    source: CARD_SOURCE.PARENT_CUSTOM,
-    status: CARD_STATUS.ACTIVE,
-    text: "딸기",
-    usage_count: 5,
-  },
-];
-
-const RECOMMENDED_WORDS: RecommendedWordOption[] = [
-  {
-    baby_card_id: 701,
-    card_id: 40,
-    icon: <RobotIcon height={22} width={22} />,
-    key: "recommended-robot",
-    pos: CARD_PART_OF_SPEECH.NOUN,
-    system_score: 1.63,
-    text: "로봇",
-  },
-  {
-    baby_card_id: 702,
-    card_id: 41,
-    icon: <ToothIcon height={22} width={22} />,
-    key: "recommended-tooth",
-    pos: CARD_PART_OF_SPEECH.VERB,
-    system_score: 1.41,
-    text: "양치",
-  },
-  {
-    baby_card_id: 703,
-    card_id: 42,
-    icon: <AppleIcon height={22} width={22} />,
-    key: "recommended-apple",
-    pos: CARD_PART_OF_SPEECH.NOUN,
-    system_score: 1.32,
-    text: "사과",
-  },
-  {
-    baby_card_id: 704,
-    card_id: 43,
-    icon: <BananaIcon height={22} width={22} />,
-    key: "recommended-banana",
-    pos: CARD_PART_OF_SPEECH.NOUN,
-    system_score: 1.17,
-    text: "바나나",
-  },
-  {
-    baby_card_id: null,
-    card_id: 10,
-    icon: <CarrotIcon height={22} width={22} />,
-    key: "recommended-carrot",
-    pos: CARD_PART_OF_SPEECH.NOUN,
-    system_score: 0.95,
-    text: "당근",
-  },
-  {
-    baby_card_id: 705,
-    card_id: null,
-    icon: <WritingIcon height={22} width={22} />,
-    key: "recommended-writing",
-    pos: CARD_PART_OF_SPEECH.NOUN,
-    system_score: 0.89,
-    text: "공책",
-  },
-  {
-    baby_card_id: 706,
-    card_id: null,
-    icon: <PencilIcon height={22} width={22} />,
-    key: "recommended-pencil",
-    pos: CARD_PART_OF_SPEECH.NOUN,
-    system_score: 0.77,
-    text: "연필",
-  },
-  {
-    baby_card_id: 707,
-    card_id: null,
-    icon: <StrawberryIcon height={22} width={22} />,
-    key: "recommended-strawberry",
-    pos: CARD_PART_OF_SPEECH.NOUN,
-    system_score: 0.73,
-    text: "딸기",
-  },
-];
-
-const INITIAL_CATEGORY_OPTIONS: CategoryOption[] = [
-  { id: "family", label: "가족" },
-  { id: "food", label: "음식" },
-  { id: "emotion", label: "감정" },
-  { id: "activity", label: "활동" },
-  { id: "place", label: "장소" },
-  { id: "object", label: "물건" },
-];
-
-function renderCategoryIcon(categoryId: string) {
-  switch (categoryId) {
-    case "family":
-      return <FamilyIcon height={28} width={28} />;
-    case "food":
-      return <GroceryIcon height={28} width={28} />;
-    case "emotion":
-      return <DovesIcon height={28} width={28} />;
-    case "activity":
-      return <SportsIcon height={28} width={28} />;
-    case "place":
-      return <HomeIcon height={28} width={28} />;
-    default:
-      return <PencilIcon height={28} width={28} />;
+function parseSelectedCategoryIds(categoryIds?: string) {
+  if (!categoryIds) {
+    return [];
   }
+
+  return categoryIds
+    .split(",")
+    .map((categoryId) => categoryId.trim())
+    .filter(Boolean);
+}
+
+function normalizeWordText(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 function WordChip({
@@ -294,14 +83,14 @@ function WordSection({
   onWordPress,
 }: {
   label: string;
-  onWordPress: (word: string) => void;
+  onWordPress: (word: WordChipItem) => void;
   words: WordChipItem[];
 }) {
   return (
     <View className="w-full items-center">
       <SectionLabel label={label} />
 
-      <View className="mt-[15px] w-full rounded-[20px] border border-black_4 bg-black_1 px-5 py-5">
+      <View className="mt-[15px] min-h-[96px] w-full rounded-[20px] border border-black_4 bg-black_1 px-5 py-5">
         <View className="flex-row flex-wrap gap-[10px]">
           {words.map((word) => (
             <WordChip
@@ -309,7 +98,7 @@ function WordSection({
               key={word.key}
               text={word.text}
               onPress={() => {
-                onWordPress(word.text);
+                onWordPress(word);
               }}
             />
           ))}
@@ -323,48 +112,78 @@ export function ParentsAddWordView() {
   const { categoryIds } = useLocalSearchParams<{
     categoryIds?: string | string[];
   }>();
+  const { categories, words } = useParentsWordStore();
   const resolvedCategoryIds = Array.isArray(categoryIds)
     ? categoryIds[0]
     : categoryIds;
 
   const [wordInput, setWordInput] = useState("");
+  const [previewInput, setPreviewInput] = useState("");
   const [customCategory, setCustomCategory] = useState("");
-  const [categoryOptions, setCategoryOptions] = useState(
-    INITIAL_CATEGORY_OPTIONS,
-  );
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
+  const [selectedPreviewWord, setSelectedPreviewWord] =
+    useState<WordChipItem | null>(null);
   const [isCategoryModalVisible, setIsCategoryModalVisible] = useState(false);
+  const [isSuccessModalVisible, setIsSuccessModalVisible] = useState(false);
+  const isWordSubmitDisabled = !wordInput.trim();
+  const defaultSelectedCategoryIds = parseSelectedCategoryIds(resolvedCategoryIds);
+  const savedWordTexts = new Set(words.map((word) => normalizeWordText(word.text)));
+  const { pickableWords, recommendedWords } =
+    buildMockWordInputPreview(previewInput);
+  const pickableWordItems: WordChipItem[] = pickableWords.map((word) => ({
+    icon: renderParentsWordIcon(word.iconKey, 22),
+    iconKey: word.iconKey,
+    key: word.key,
+    partOfSpeech: word.partOfSpeech,
+    text: word.text,
+  }));
+  const recommendedWordItems: WordChipItem[] = recommendedWords
+    .filter((word) => !savedWordTexts.has(normalizeWordText(word.text)))
+    .map((word) => ({
+      icon: renderParentsWordIcon(word.iconKey, 22),
+      iconKey: word.iconKey,
+      key: word.key,
+      partOfSpeech: word.partOfSpeech,
+      text: word.text,
+    }));
 
   useEffect(() => {
-    if (!resolvedCategoryIds) {
-      setSelectedCategoryIds([]);
-      return;
-    }
-
-    setSelectedCategoryIds(
-      resolvedCategoryIds
-        .split(",")
-        .map((categoryId) => categoryId.trim())
-        .filter(Boolean),
-    );
+    setSelectedCategoryIds(defaultSelectedCategoryIds);
   }, [resolvedCategoryIds]);
 
-  const handleWordChipPress = (word: string) => {
-    setWordInput(word);
-  };
-
-  const handleOpenCategoryModal = () => {
+  const handleGeneratePreview = () => {
     if (!wordInput.trim()) {
       return;
     }
 
-    setIsCategoryModalVisible(true);
+    setPreviewInput(wordInput.trim().replace(/\s+/g, " "));
+  };
+
+  const handlePressBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+
+    router.replace("/parents/home");
   };
 
   const handleCloseCategoryModal = () => {
     setCustomCategory("");
-    setSelectedCategoryIds([]);
+    setSelectedCategoryIds(defaultSelectedCategoryIds);
+    setSelectedPreviewWord(null);
     setIsCategoryModalVisible(false);
+  };
+
+  const handleWordChipPress = (word: WordChipItem) => {
+    setSelectedPreviewWord(word);
+    setSelectedCategoryIds(defaultSelectedCategoryIds);
+    setCustomCategory("");
+    setIsCategoryModalVisible(true);
+  };
+
+  const handleCloseSuccessModal = () => {
+    setIsSuccessModalVisible(false);
   };
 
   const handleToggleCategory = (categoryId: string) => {
@@ -376,40 +195,51 @@ export function ParentsAddWordView() {
   };
 
   const handleConfirmCategory = () => {
-    const trimmedCategory = customCategory.trim();
-
-    if (trimmedCategory) {
-      const normalizedLabel = trimmedCategory.toLowerCase();
-      const existingOption = categoryOptions.find(
-        (option) => option.label.toLowerCase() === normalizedLabel,
-      );
-
-      if (existingOption) {
-        setSelectedCategoryIds((prev) =>
-          prev.includes(existingOption.id)
-            ? prev
-            : [...prev, existingOption.id],
-        );
-      } else {
-        const nextCategoryId = `custom-${normalizedLabel.replace(/\s+/g, "-")}`;
-
-        setCategoryOptions((prev) => [
-          ...prev,
-          {
-            id: nextCategoryId,
-            label: trimmedCategory,
-          },
-        ]);
-        setSelectedCategoryIds((prev) => [...prev, nextCategoryId]);
-      }
+    if (!selectedPreviewWord) {
+      return;
     }
 
-    setWordInput("");
+    const result = addParentsManagedWord({
+      text: selectedPreviewWord.text,
+      categoryIds: selectedCategoryIds,
+      customCategoryLabel: customCategory,
+      iconKey: selectedPreviewWord.iconKey ?? PARENTS_WORD_ICON_KEY.PENCIL,
+      partOfSpeech: selectedPreviewWord.partOfSpeech ?? null,
+    });
+
+    if (result.resolvedCategoryIds.length === 0) {
+      Alert.alert("카테고리를 선택해주세요.");
+      return;
+    }
+
+    if (result.addedWords.length === 0) {
+      Alert.alert(
+        "이미 추가된 항목이에요",
+        "선택한 카테고리에 같은 단어나 문장이 이미 있습니다.",
+      );
+      return;
+    }
+
     handleCloseCategoryModal();
+    setIsSuccessModalVisible(true);
   };
 
   return (
-    <ParentsScreenScaffold activeTab="home">
+    <ParentsScreenScaffold
+      activeTab="home"
+      header={
+        <Header
+          containerClassName="border-b border-black_4 bg-[#FFFFFF] px-4 py-2"
+          label="단어 추가"
+          onPressLeftArrow={() => {
+            handlePressBack();
+          }}
+          showLeftArrow
+          style={{ backgroundColor: "#FFFFFF" }}
+        />
+      }
+      showProfileHeader={false}
+    >
       <View className="gap-[25px]">
         <View className="w-full rounded-[20px] border border-success_light bg-black_1 px-[18px] py-[18px]">
           <Text className="typo-kid_20_b text-black_10">
@@ -422,15 +252,16 @@ export function ParentsAddWordView() {
             className="h-[52px] rounded-[18px] border border-black_4 bg-black_1 typo-caption_14_md text-black_10"
             onChangeText={setWordInput}
             placeholder="단어 및 문장을 입력해주세요."
-            placeholderTextColor="#D9D9D9"
+            placeholderTextColor="#E3E3E3"
             value={wordInput}
           />
 
           <Button
+            disabled={isWordSubmitDisabled}
             fullWidth
             containerClassName="mt-[10px] w-full"
             label="입력하기"
-            onPress={handleOpenCategoryModal}
+            onPress={handleGeneratePreview}
             variant="login"
           />
         </View>
@@ -438,13 +269,13 @@ export function ParentsAddWordView() {
         <WordSection
           label="추가할 단어를 골라주세요"
           onWordPress={handleWordChipPress}
-          words={PICKABLE_WORDS}
+          words={pickableWordItems}
         />
 
         <WordSection
           label="추가 추천 단어"
           onWordPress={handleWordChipPress}
-          words={RECOMMENDED_WORDS}
+          words={recommendedWordItems}
         />
       </View>
 
@@ -460,15 +291,28 @@ export function ParentsAddWordView() {
         }}
         onPrimaryActionPress={handleConfirmCategory}
         onRequestClose={handleCloseCategoryModal}
-        options={categoryOptions.map((option) => ({
-          id: option.id,
-          label: option.label,
-          leading: renderCategoryIcon(option.id),
-          selected: selectedCategoryIds.includes(option.id),
+        options={categories.map((category) => ({
+          id: category.id,
+          label: category.label,
+          leading: renderParentsCategoryIcon(category.id),
+          selected: selectedCategoryIds.includes(category.id),
         }))}
+        primaryActionDisabled={
+          selectedCategoryIds.length === 0 && !customCategory.trim()
+        }
         primaryActionLabel="확인"
         title={"어느 카테고리에\n추가하시겠습니까?"}
         visible={isCategoryModalVisible}
+      />
+
+      <MessageModal
+        closeOnBackdropPress={false}
+        onPrimaryActionPress={handleCloseSuccessModal}
+        onRequestClose={handleCloseSuccessModal}
+        primaryActionLabel="확인"
+        primaryActionVariant="login"
+        title="추가되었습니다."
+        visible={isSuccessModalVisible}
       />
     </ParentsScreenScaffold>
   );

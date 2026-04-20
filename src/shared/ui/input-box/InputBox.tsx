@@ -58,7 +58,8 @@ export const InputBox = forwardRef<TextInput, InputBoxProps>(function InputBox(
       <TextInput
         ref={ref}
         className={joinClasses(
-          "mt-[10px] h-[47px] rounded-[20px] border bg-black_1 px-5 py-0 typo-caption_14_rg text-black_10",
+          "h-[47px] rounded-[20px] border bg-black_1 px-5 py-0 typo-caption_14_rg text-black_10",
+          label && "mt-[10px]",
           resolvedState === "error"
             ? "border-error"
             : resolvedState === "focused"

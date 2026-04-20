@@ -18,33 +18,43 @@ type ParentsScreenScaffoldProps = {
   activeTab: ParentsTabKey;
   children: ReactNode;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  header?: ReactNode;
+  showProfileHeader?: boolean;
 };
 
 export function ParentsScreenScaffold({
   activeTab,
   children,
   contentContainerStyle,
+  header,
+  showProfileHeader = true,
 }: ParentsScreenScaffoldProps) {
   return (
     <SafeAreaView className="flex-1 bg-[#FCFCF8]" edges={["top"]}>
       <StatusBar style="dark" />
       <View className="flex-1 bg-[#FCFCF8]">
+        {header}
+
         <ScrollView
           className="flex-1"
           contentContainerStyle={[{ paddingBottom: 32 }, contentContainerStyle]}
           showsVerticalScrollIndicator={false}
         >
           <View className="px-[30px] pb-4 pt-4">
-            <ProfileRoleHeader
-              activeRole="parents"
-              onChildrenPress={() => {
-                router.replace("/children/speaking");
-              }}
-              onParentsPress={() => {
-                router.replace("/parents/home");
-              }}
-            />
-            <View className="mt-8">{children}</View>
+            {showProfileHeader ? (
+              <ProfileRoleHeader
+                activeRole="parents"
+                onChildrenPress={() => {
+                  router.replace("/children/speaking");
+                }}
+                onParentsPress={() => {
+                  router.replace("/parents/home");
+                }}
+              />
+            ) : null}
+            <View className={showProfileHeader ? "mt-8" : undefined}>
+              {children}
+            </View>
           </View>
         </ScrollView>
 
