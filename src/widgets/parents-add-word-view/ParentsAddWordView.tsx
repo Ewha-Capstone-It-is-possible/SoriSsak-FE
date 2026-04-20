@@ -11,7 +11,13 @@ import {
   renderParentsCategoryIcon,
   renderParentsWordIcon,
 } from "@/features/word-card/model/parentsWordVisuals";
-import { Button, Header, InputBox, SelectionModal } from "@/shared/ui";
+import {
+  Button,
+  Header,
+  InputBox,
+  MessageModal,
+  SelectionModal,
+} from "@/shared/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
@@ -34,6 +40,10 @@ function parseSelectedCategoryIds(categoryIds?: string) {
     .split(",")
     .map((categoryId) => categoryId.trim())
     .filter(Boolean);
+}
+
+function normalizeWordText(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 function WordChip({
@@ -102,7 +112,7 @@ export function ParentsAddWordView() {
   const { categoryIds } = useLocalSearchParams<{
     categoryIds?: string | string[];
   }>();
-  const { categories } = useParentsWordStore();
+  const { categories, words } = useParentsWordStore();
   const resolvedCategoryIds = Array.isArray(categoryIds)
     ? categoryIds[0]
     : categoryIds;
@@ -114,8 +124,10 @@ export function ParentsAddWordView() {
   const [selectedPreviewWord, setSelectedPreviewWord] =
     useState<WordChipItem | null>(null);
   const [isCategoryModalVisible, setIsCategoryModalVisible] = useState(false);
+  const [isSuccessModalVisible, setIsSuccessModalVisible] = useState(false);
   const isWordSubmitDisabled = !wordInput.trim();
   const defaultSelectedCategoryIds = parseSelectedCategoryIds(resolvedCategoryIds);
+  const savedWordTexts = new Set(words.map((word) => normalizeWordText(word.text)));
   const { pickableWords, recommendedWords } =
     buildMockWordInputPreview(previewInput);
   const pickableWordItems: WordChipItem[] = pickableWords.map((word) => ({
@@ -125,13 +137,15 @@ export function ParentsAddWordView() {
     partOfSpeech: word.partOfSpeech,
     text: word.text,
   }));
-  const recommendedWordItems: WordChipItem[] = recommendedWords.map((word) => ({
-    icon: renderParentsWordIcon(word.iconKey, 22),
-    iconKey: word.iconKey,
-    key: word.key,
-    partOfSpeech: word.partOfSpeech,
-    text: word.text,
-  }));
+  const recommendedWordItems: WordChipItem[] = recommendedWords
+    .filter((word) => !savedWordTexts.has(normalizeWordText(word.text)))
+    .map((word) => ({
+      icon: renderParentsWordIcon(word.iconKey, 22),
+      iconKey: word.iconKey,
+      key: word.key,
+      partOfSpeech: word.partOfSpeech,
+      text: word.text,
+    }));
 
   useEffect(() => {
     setSelectedCategoryIds(defaultSelectedCategoryIds);
@@ -166,6 +180,10 @@ export function ParentsAddWordView() {
     setSelectedCategoryIds(defaultSelectedCategoryIds);
     setCustomCategory("");
     setIsCategoryModalVisible(true);
+  };
+
+  const handleCloseSuccessModal = () => {
+    setIsSuccessModalVisible(false);
   };
 
   const handleToggleCategory = (categoryId: string) => {
@@ -203,6 +221,7 @@ export function ParentsAddWordView() {
     }
 
     handleCloseCategoryModal();
+    setIsSuccessModalVisible(true);
   };
 
   return (
@@ -284,6 +303,16 @@ export function ParentsAddWordView() {
         primaryActionLabel="확인"
         title={"어느 카테고리에\n추가하시겠습니까?"}
         visible={isCategoryModalVisible}
+      />
+
+      <MessageModal
+        closeOnBackdropPress={false}
+        onPrimaryActionPress={handleCloseSuccessModal}
+        onRequestClose={handleCloseSuccessModal}
+        primaryActionLabel="확인"
+        primaryActionVariant="login"
+        title="추가되었습니다."
+        visible={isSuccessModalVisible}
       />
     </ParentsScreenScaffold>
   );
