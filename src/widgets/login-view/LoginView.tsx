@@ -10,7 +10,14 @@ export function LoginView() {
   const [password, setPassword] = useState("");
   const [isLoginModalVisible, setIsLoginModalVisible] = useState(false);
 
-  const handleMoveToOnboarding = () => {
+  const handleStartShortOnboarding = () => {
+    router.push({
+      pathname: "/onboarding/[step]",
+      params: { flow: "short", step: "1" },
+    });
+  };
+
+  const handleStartDefaultOnboarding = () => {
     router.push({
       pathname: "/onboarding/[step]",
       params: { step: "1" },
@@ -27,7 +34,7 @@ export function LoginView() {
 
   const handleConfirmLogin = () => {
     handleCloseLoginModal();
-    handleMoveToOnboarding();
+    handleStartShortOnboarding();
   };
 
   return (
@@ -86,7 +93,7 @@ export function LoginView() {
           <Button
             fullWidth
             label="카카오로 시작하기"
-            onPress={handleMoveToOnboarding}
+            onPress={handleStartDefaultOnboarding}
             icon={<KakaoIcon />}
             containerClassName="mt-10"
           />

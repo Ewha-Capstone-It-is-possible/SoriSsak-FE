@@ -37,20 +37,33 @@ import {
   type CognitiveAssessmentValue,
 } from "./steps/ThirdStepContent";
 
-const TOTAL_ONBOARDING_STEPS = 5;
 const SCROLL_BOTTOM_PADDING = 24;
+const DEFAULT_ONBOARDING_STEPS = [1, 2, 3, 4, 5] as const;
+const SHORT_ONBOARDING_STEPS = [1, 2, 4] as const;
 
 export function OnboardingStepView() {
-  const { step } = useLocalSearchParams<{ step?: string | string[] }>();
+  const { flow, step } = useLocalSearchParams<{
+    flow?: string | string[];
+    step?: string | string[];
+  }>();
   const resolvedStep = Array.isArray(step) ? step[0] : (step ?? "1");
+  const resolvedFlow = Array.isArray(flow) ? flow[0] : flow;
+  const isShortFlow = resolvedFlow === "short";
+  const flowSteps = isShortFlow
+    ? SHORT_ONBOARDING_STEPS
+    : DEFAULT_ONBOARDING_STEPS;
   const parsedStep = Number.parseInt(resolvedStep, 10);
-  const currentStep =
-    Number.isNaN(parsedStep) || parsedStep < 1
-      ? 1
-      : Math.min(parsedStep, TOTAL_ONBOARDING_STEPS);
+  const fallbackStep = flowSteps[0];
+  const currentStep = flowSteps.includes(parsedStep as (typeof flowSteps)[number])
+    ? parsedStep
+    : fallbackStep;
+  const currentStepIndex = flowSteps.indexOf(
+    currentStep as (typeof flowSteps)[number],
+  );
+  const currentProgressStep = currentStepIndex + 1;
 
-  const isFirstStep = currentStep === 1;
-  const isLastStep = currentStep === TOTAL_ONBOARDING_STEPS;
+  const isFirstStep = currentStepIndex === 0;
+  const isLastStep = currentStepIndex === flowSteps.length - 1;
 
   const [childName, setChildName] = useState("");
   const [birthDate, setBirthDate] = useState("");
@@ -92,7 +105,10 @@ export function OnboardingStepView() {
   const moveToStep = (nextStep: number) => {
     router.replace({
       pathname: "/onboarding/[step]",
-      params: { step: String(nextStep) },
+      params: {
+        ...(isShortFlow ? { flow: "short" } : {}),
+        step: String(nextStep),
+      },
     });
   };
 
@@ -102,7 +118,7 @@ export function OnboardingStepView() {
       return;
     }
 
-    moveToStep(currentStep - 1);
+    moveToStep(flowSteps[currentStepIndex - 1]);
   };
 
   const handleNext = () => {
@@ -111,7 +127,7 @@ export function OnboardingStepView() {
       return;
     }
 
-    moveToStep(currentStep + 1);
+    moveToStep(flowSteps[currentStepIndex + 1]);
   };
 
   const handleToggleReportMethod = (nextValue: ReportMethodValue) => {
@@ -252,10 +268,10 @@ export function OnboardingStepView() {
         className="flex-1"
       >
         <OnboardingStepHeader
-          currentStep={currentStep}
+          currentStep={currentProgressStep}
           onPressBack={handlePrevious}
           title="온보딩"
-          totalSteps={TOTAL_ONBOARDING_STEPS}
+          totalSteps={flowSteps.length}
         />
 
         <View className="flex-1">
