@@ -38,32 +38,30 @@ import {
 } from "./steps/ThirdStepContent";
 
 const SCROLL_BOTTOM_PADDING = 24;
-const DEFAULT_ONBOARDING_STEPS = [1, 2, 3, 4, 5] as const;
-const SHORT_ONBOARDING_STEPS = [1, 2, 4] as const;
+const ONBOARDING_STEPS = [1, 2, 3, 4, 5] as const;
+const LAST_ONBOARDING_STEP = ONBOARDING_STEPS[ONBOARDING_STEPS.length - 1];
 
 export function OnboardingStepView() {
-  const { flow, step } = useLocalSearchParams<{
-    flow?: string | string[];
+  const { step } = useLocalSearchParams<{
     step?: string | string[];
   }>();
   const resolvedStep = Array.isArray(step) ? step[0] : (step ?? "1");
-  const resolvedFlow = Array.isArray(flow) ? flow[0] : flow;
-  const isShortFlow = resolvedFlow === "short";
-  const flowSteps = isShortFlow
-    ? SHORT_ONBOARDING_STEPS
-    : DEFAULT_ONBOARDING_STEPS;
   const parsedStep = Number.parseInt(resolvedStep, 10);
-  const fallbackStep = flowSteps[0];
-  const currentStep = flowSteps.includes(parsedStep as (typeof flowSteps)[number])
+  const fallbackStep = ONBOARDING_STEPS[0];
+  const currentStep = ONBOARDING_STEPS.includes(
+    parsedStep as (typeof ONBOARDING_STEPS)[number],
+  )
     ? parsedStep
-    : fallbackStep;
-  const currentStepIndex = flowSteps.indexOf(
-    currentStep as (typeof flowSteps)[number],
+    : parsedStep > LAST_ONBOARDING_STEP
+      ? LAST_ONBOARDING_STEP
+      : fallbackStep;
+  const currentStepIndex = ONBOARDING_STEPS.indexOf(
+    currentStep as (typeof ONBOARDING_STEPS)[number],
   );
   const currentProgressStep = currentStepIndex + 1;
 
   const isFirstStep = currentStepIndex === 0;
-  const isLastStep = currentStepIndex === flowSteps.length - 1;
+  const isLastStep = currentStepIndex === ONBOARDING_STEPS.length - 1;
 
   const [childName, setChildName] = useState("");
   const [birthDate, setBirthDate] = useState("");
@@ -106,7 +104,6 @@ export function OnboardingStepView() {
     router.replace({
       pathname: "/onboarding/[step]",
       params: {
-        ...(isShortFlow ? { flow: "short" } : {}),
         step: String(nextStep),
       },
     });
@@ -118,7 +115,7 @@ export function OnboardingStepView() {
       return;
     }
 
-    moveToStep(flowSteps[currentStepIndex - 1]);
+    moveToStep(ONBOARDING_STEPS[currentStepIndex - 1]);
   };
 
   const handleNext = () => {
@@ -127,7 +124,7 @@ export function OnboardingStepView() {
       return;
     }
 
-    moveToStep(flowSteps[currentStepIndex + 1]);
+    moveToStep(ONBOARDING_STEPS[currentStepIndex + 1]);
   };
 
   const handleToggleReportMethod = (nextValue: ReportMethodValue) => {
@@ -271,7 +268,7 @@ export function OnboardingStepView() {
           currentStep={currentProgressStep}
           onPressBack={handlePrevious}
           title="온보딩"
-          totalSteps={flowSteps.length}
+          totalSteps={ONBOARDING_STEPS.length}
         />
 
         <View className="flex-1">
