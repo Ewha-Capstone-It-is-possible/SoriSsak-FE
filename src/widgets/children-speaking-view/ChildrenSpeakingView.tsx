@@ -273,17 +273,19 @@ export function ChildrenSpeakingView() {
     <SafeAreaView className="flex-1 bg-yellow_1" edges={["top"]}>
       <StatusBar style="dark" />
       <View className="flex-1 bg-yellow_1">
+        <View className="px-[30px] pt-4">
+          <ProfileRoleHeader
+            activeRole="children"
+            onParentsPress={handleOpenParentModeModal}
+          />
+        </View>
+
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 28 }}
           showsVerticalScrollIndicator={false}
         >
-          <View className="px-[30px] pb-4 pt-4">
-            <ProfileRoleHeader
-              activeRole="children"
-              onParentsPress={handleOpenParentModeModal}
-            />
-
+          <View className="px-[30px] pb-4">
             <Pressable
               accessibilityLabel="말하기 시작"
               accessibilityRole="button"

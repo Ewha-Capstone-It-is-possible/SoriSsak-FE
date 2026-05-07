@@ -8,6 +8,7 @@ import BannerSettingIconSvg from "./icon-banner-setting.svg";
 import CalendarFillIconSvg from "./icon-calendar-fill.svg";
 import CalendarIconSvg from "./icon-calendar.svg";
 import CarrotIconSvg from "./icon-carrot.svg";
+import ChatIconSvg from "./icon-chat.svg";
 import CheckIconSvg from "./icon-check.svg";
 import CryingIconSvg from "./icon-crying.svg";
 import DadIconSvg from "./icon-dad.svg";
@@ -77,6 +78,7 @@ export const CalendarIcon = createTintableIcon(
   "CalendarIcon",
 );
 export const CarrotIcon = createTintableIcon(CarrotIconSvg, "CarrotIcon");
+export const ChatIcon = createTintableIcon(ChatIconSvg, "ChatIcon");
 export const CheckIcon = createTintableIcon(CheckIconSvg, "CheckIcon");
 export const CryingIcon = createTintableIcon(CryingIconSvg, "CryingIcon");
 export const DadIcon = createTintableIcon(DadIconSvg, "DadIcon");
