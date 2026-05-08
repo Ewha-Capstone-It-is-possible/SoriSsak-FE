@@ -1,3 +1,5 @@
+import { ApiRequestError } from "./apiError";
+
 export type ApiSuccessResponse<TData> = {
   success: true;
   data: TData;
@@ -32,7 +34,10 @@ export type ApiValidationErrorResponse = {
 
 export function unwrapApiResponse<TData>(response: ApiResponse<TData>): TData {
   if (!response.success) {
-    throw new Error(response.error.message);
+    throw new ApiRequestError(response.error.message, {
+      code: response.error.code,
+      responseData: response,
+    });
   }
 
   return response.data;

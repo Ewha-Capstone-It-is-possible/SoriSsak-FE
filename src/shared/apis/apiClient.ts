@@ -1,6 +1,6 @@
 import axios from "axios";
-
-export const API_BASE_URL = "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "./apiConfig";
+import { createApiRequestError } from "./apiError";
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -10,3 +10,22 @@ export const apiClient = axios.create({
   },
   timeout: 10_000,
 });
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    const normalizedError = createApiRequestError(error);
+
+    if (__DEV__ && axios.isAxiosError(error)) {
+      console.log("API Request Error", {
+        method: error.config?.method?.toUpperCase(),
+        url: `${error.config?.baseURL ?? ""}${error.config?.url ?? ""}`,
+        status: error.response?.status,
+        responseData: error.response?.data,
+        message: normalizedError.message,
+      });
+    }
+
+    return Promise.reject(normalizedError);
+  },
+);
