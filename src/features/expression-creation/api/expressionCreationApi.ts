@@ -1,8 +1,4 @@
-import { apiClient } from "@/shared/apis/apiClient";
-import {
-  type ApiSuccessResponse,
-  unwrapApiResponse,
-} from "@/shared/apis/apiResponse";
+import { apiClient, type ApiSuccessResponse, unwrapApiResponse } from "@/shared/apis";
 
 export type CreateExpressionRequest = {
   baby_id: number;

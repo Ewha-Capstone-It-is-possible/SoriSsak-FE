@@ -1,9 +1,5 @@
 import type { CardPartOfSpeech } from "@/features/word-card/api/wordCardApi";
-import { apiClient } from "@/shared/apis/apiClient";
-import {
-  type ApiSuccessResponse,
-  unwrapApiResponse,
-} from "@/shared/apis/apiResponse";
+import { apiClient, type ApiSuccessResponse, unwrapApiResponse } from "@/shared/apis";
 
 export type WordRecommendationRequest = {
   baby_id: number;
