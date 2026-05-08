@@ -17,7 +17,7 @@ apiClient.interceptors.response.use(
     const normalizedError = createApiRequestError(error);
 
     if (__DEV__ && axios.isAxiosError(error)) {
-      console.error("API Request Error", {
+      console.log("API Request Error", {
         method: error.config?.method?.toUpperCase(),
         url: `${error.config?.baseURL ?? ""}${error.config?.url ?? ""}`,
         status: error.response?.status,
