@@ -1,7 +1,11 @@
 import {
-  buildParentsWordSections,
+  buildWordCardSections,
+  type ReadableWordCardCategory,
+  useWordCardsQuery,
+} from "@/features/word-card";
+import {
   ensureParentsWordCategory,
-  useParentsWordStore,
+  INITIAL_PARENTS_WORD_CATEGORIES,
 } from "@/features/word-card/model/parentsWordStore";
 import {
   renderParentsCategoryIcon,
@@ -31,6 +35,60 @@ type ParentSectionActionButtonProps = {
   icon: ReactNode;
   onPress?: () => void;
 };
+
+type ParentsHomeStateCardProps = {
+  title: string;
+  description: string;
+  actionLabel?: string;
+  onActionPress?: () => void;
+};
+
+const PARENTS_HOME_KNOWN_CATEGORY_IDS = new Set(
+  INITIAL_PARENTS_WORD_CATEGORIES.map(({ id }) => id),
+);
+
+function createResolvedCategoryIds(categoryIds: string[]) {
+  return Array.from(new Set(categoryIds));
+}
+
+function resolveParentsAddWordCategoryIds({
+  categories,
+  selectedCategoryIds,
+}: {
+  categories: ReadableWordCardCategory[];
+  selectedCategoryIds: string[];
+}) {
+  return selectedCategoryIds.reduce<string[]>(
+    (resolvedCategoryIds, selectedCategoryId) => {
+      if (PARENTS_HOME_KNOWN_CATEGORY_IDS.has(selectedCategoryId)) {
+        return createResolvedCategoryIds([
+          ...resolvedCategoryIds,
+          selectedCategoryId,
+        ]);
+      }
+
+      const selectedCategory = categories.find(
+        (category) => category.id === selectedCategoryId,
+      );
+
+      if (!selectedCategory) {
+        return resolvedCategoryIds;
+      }
+
+      const ensuredCategory = ensureParentsWordCategory(selectedCategory.label);
+
+      if (!ensuredCategory) {
+        return resolvedCategoryIds;
+      }
+
+      return createResolvedCategoryIds([
+        ...resolvedCategoryIds,
+        ensuredCategory.id,
+      ]);
+    },
+    [],
+  );
+}
 
 function ParentSectionActionButton({
   accessibilityLabel,
@@ -82,12 +140,39 @@ function ParentWordChip({
   );
 }
 
+function ParentsHomeStateCard({
+  title,
+  description,
+  actionLabel,
+  onActionPress,
+}: ParentsHomeStateCardProps) {
+  return (
+    <View className="rounded-[30px] border border-black_4 bg-black_1 px-5 py-6">
+      <Text className="typo-kid_20_b text-black_10">{title}</Text>
+      <Text className="mt-3 typo-caption_14_rg text-black_7">
+        {description}
+      </Text>
+      {actionLabel ? (
+        <Button
+          fullWidth
+          label={actionLabel}
+          onPress={onActionPress}
+          variant="secondary"
+          containerClassName="mt-5"
+          textClassName="typo-kid_16_b"
+        />
+      ) : null}
+    </View>
+  );
+}
+
 export function ParentsHomeView() {
-  const { categories, words } = useParentsWordStore();
-  const sections = buildParentsWordSections({ categories, words });
+  const { data, isError, isPending, refetch } = useWordCardsQuery();
   const [customCategory, setCustomCategory] = useState("");
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [isCategoryModalVisible, setIsCategoryModalVisible] = useState(false);
+  const categories = data?.categories ?? [];
+  const sections = data ? buildWordCardSections(data) : [];
 
   const handleOpenAddWordPage = () => {
     router.push("/parents/home/add-word");
@@ -113,15 +198,19 @@ export function ParentsHomeView() {
   };
 
   const handleConfirmCategory = () => {
-    let resolvedCategoryIds = [...selectedCategoryIds];
+    let resolvedCategoryIds = resolveParentsAddWordCategoryIds({
+      categories,
+      selectedCategoryIds,
+    });
 
     if (customCategory.trim()) {
       const ensuredCategory = ensureParentsWordCategory(customCategory);
 
       if (ensuredCategory) {
-        resolvedCategoryIds = Array.from(
-          new Set([...resolvedCategoryIds, ensuredCategory.id]),
-        );
+        resolvedCategoryIds = createResolvedCategoryIds([
+          ...resolvedCategoryIds,
+          ensuredCategory.id,
+        ]);
       }
     }
 
@@ -136,6 +225,10 @@ export function ParentsHomeView() {
     });
   };
 
+  const handleRetryLoadWordCards = () => {
+    void refetch();
+  };
+
   return (
     <ParentsScreenScaffold activeTab="home">
       <View className="gap-5">
@@ -146,53 +239,82 @@ export function ParentsHomeView() {
           variant="login"
         />
 
-        {sections.map(({ key, title, words: sectionWords }) => (
-          <View
-            className="rounded-[30px] border border-black_4 bg-black_1 px-5 py-5"
-            key={key}
-          >
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <View className="mr-3 h-[26px] w-[26px] items-center justify-center">
-                  {renderParentsCategoryIcon(key, 26)}
+        {isPending ? (
+          <ParentsHomeStateCard
+            title="카드 목록을 불러오는 중이에요"
+            description="등록된 단어 카드를 정리해서 보여주고 있어요."
+          />
+        ) : null}
+
+        {isError ? (
+          <ParentsHomeStateCard
+            title="카드 목록을 불러오지 못했어요"
+            description="잠시 후 다시 시도하거나 백엔드 연결 상태를 확인해주세요."
+            actionLabel="다시 시도"
+            onActionPress={handleRetryLoadWordCards}
+          />
+        ) : null}
+
+        {!isPending && !isError && sections.length === 0 ? (
+          <ParentsHomeStateCard
+            title="등록된 카드가 아직 없어요"
+            description="아직 조회된 단어 카드가 없어서 빈 상태로 표시되고 있어요."
+          />
+        ) : null}
+
+        {!isPending && !isError
+          ? sections.map(({ key, title, words: sectionWords }) => (
+              <View
+                className="rounded-[30px] border border-black_4 bg-black_1 px-5 py-5"
+                key={key}
+              >
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center">
+                    <View className="mr-3 h-[26px] w-[26px] items-center justify-center">
+                      {renderParentsCategoryIcon(key, 26)}
+                    </View>
+                    <Text className="typo-kid_20_b text-black_10">{title}</Text>
+                    <Text className="ml-2 typo-caption_14_md text-black_6">
+                      편집
+                    </Text>
+                  </View>
+
+                  <View className="flex-row items-center gap-4">
+                    <ParentSectionActionButton
+                      accessibilityLabel={`${title} 추가`}
+                      icon={<PlusIcon color="#A3A3A3" height={20} width={20} />}
+                      onPress={() => {
+                        handleOpenCategoryModal(key);
+                      }}
+                    />
+                    <ParentSectionActionButton
+                      accessibilityLabel={`${title} 수정`}
+                      icon={
+                        <PencilIcon color="#A3A3A3" height={18} width={18} />
+                      }
+                    />
+                    <ParentSectionActionButton
+                      accessibilityLabel={`${title} 삭제`}
+                      icon={
+                        <DeleteIcon color="#A3A3A3" height={18} width={18} />
+                      }
+                    />
+                  </View>
                 </View>
-                <Text className="typo-kid_20_b text-black_10">{title}</Text>
-                <Text className="ml-2 typo-caption_14_md text-black_6">
-                  편집
-                </Text>
-              </View>
 
-              <View className="flex-row items-center gap-4">
-                <ParentSectionActionButton
-                  accessibilityLabel={`${title} 추가`}
-                  icon={<PlusIcon color="#A3A3A3" height={20} width={20} />}
-                  onPress={() => {
-                    handleOpenCategoryModal(key);
-                  }}
-                />
-                <ParentSectionActionButton
-                  accessibilityLabel={`${title} 수정`}
-                  icon={<PencilIcon color="#A3A3A3" height={18} width={18} />}
-                />
-                <ParentSectionActionButton
-                  accessibilityLabel={`${title} 삭제`}
-                  icon={<DeleteIcon color="#A3A3A3" height={18} width={18} />}
-                />
+                <View className="mt-5 flex-row flex-wrap gap-3">
+                  {sectionWords.map((word) => (
+                    <ParentWordChip
+                      icon={renderParentsWordIcon(word.iconKey, 20)}
+                      isFavorite={word.is_favorite}
+                      key={word.key}
+                      text={word.text}
+                    />
+                  ))}
+                </View>
               </View>
-            </View>
-
-            <View className="mt-5 flex-row flex-wrap gap-3">
-              {sectionWords.map((word) => (
-                <ParentWordChip
-                  icon={renderParentsWordIcon(word.iconKey, 20)}
-                  isFavorite={word.is_favorite}
-                  key={word.key}
-                  text={word.text}
-                />
-              ))}
-            </View>
-          </View>
-        ))}
+            ))
+          : null}
       </View>
 
       <SelectionModal
