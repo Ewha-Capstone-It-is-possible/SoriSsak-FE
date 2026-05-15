@@ -66,13 +66,16 @@ export function ProfileRoleHeader({
   const { data } = useChildProfileQuery();
   const activeClassName =
     activeRole === "children" ? "bg-yellow_3" : "bg-[#F3F0E8]";
-  const resolvedName = data?.baby_name ?? name;
+  const resolvedName = data?.name ?? name;
 
   return (
     <View className="flex-row items-center justify-between">
       <View className="flex-row items-center">
         <View className="h-[42px] w-[42px] overflow-hidden rounded-full border border-black_4 bg-black_1">
-          <Image source={imageSource} style={{ height: "100%", width: "100%" }} />
+          <Image
+            source={imageSource}
+            style={{ height: "100%", width: "100%" }}
+          />
         </View>
         <Text className="ml-3 typo-kid_20_b text-black_10">{resolvedName}</Text>
       </View>

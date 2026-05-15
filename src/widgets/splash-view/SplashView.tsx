@@ -1,22 +1,57 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useHealthCheckQuery } from "@/features/health-check";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LogoIcon } from "@/shared/assets/icons";
+import { ScreenPlaceholder } from "@/shared/ui";
 
-const splashDelayMs = 1400;
+const SPLASH_DELAY_MS = 1400;
 
 export function SplashView() {
+  const [hasSplashDelayPassed, setHasSplashDelayPassed] = useState(false);
+  const {
+    data: healthCheck,
+    isError,
+    isFetching,
+    isSuccess,
+    refetch,
+  } = useHealthCheckQuery();
+
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-      router.replace("/login");
-    }, splashDelayMs);
+      setHasSplashDelayPassed(true);
+    }, SPLASH_DELAY_MS);
 
     return () => {
       clearTimeout(timeoutId);
     };
   }, []);
+
+  useEffect(() => {
+    if (!hasSplashDelayPassed || !isSuccess || healthCheck.status !== "ok") {
+      return;
+    }
+
+    router.replace("/login");
+  }, [hasSplashDelayPassed, healthCheck?.status, isSuccess]);
+
+  const handleRetryHealthCheck = () => {
+    void refetch();
+  };
+
+  if (isError && !isFetching) {
+    return (
+      <ScreenPlaceholder
+        eyebrow="서버 연결 오류"
+        title="서버에 연결하지 못했어요"
+        description="백엔드 서버가 실행 중인지 확인한 뒤 다시 시도해주세요."
+        actionLabel="다시 시도"
+        onActionPress={handleRetryHealthCheck}
+      />
+    );
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-black_1" edges={["top", "bottom"]}>

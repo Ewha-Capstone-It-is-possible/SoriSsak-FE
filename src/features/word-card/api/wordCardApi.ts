@@ -1,4 +1,8 @@
-import { apiClient, type ApiSuccessResponse, unwrapApiResponse } from "@/shared/apis";
+import {
+  apiClient,
+  type ApiSuccessResponse,
+  unwrapApiResponse,
+} from "@/shared/apis";
 
 export const CARD_PART_OF_SPEECH = {
   NOUN: "noun",
@@ -30,8 +34,14 @@ export const WORD_CARD_KIND = {
   UNASSIGNED_DEFAULT: "unassigned_default",
 } as const;
 
-export type WordCardKind =
-  (typeof WORD_CARD_KIND)[keyof typeof WORD_CARD_KIND];
+export type WordCardKind = (typeof WORD_CARD_KIND)[keyof typeof WORD_CARD_KIND];
+
+export type WordCardCategory = {
+  baby_category_id: number | null;
+  category_id: number | null;
+  icon_url: string | null;
+  name: string;
+};
 
 export type WordCard = {
   baby_card_id: number | null;
@@ -43,6 +53,7 @@ export type WordCard = {
   source: CardSource;
   status: CardStatus;
   usage_count: number;
+  category?: WordCardCategory | null;
 };
 
 export type WordCardsResponse = ApiSuccessResponse<WordCard[]>;
