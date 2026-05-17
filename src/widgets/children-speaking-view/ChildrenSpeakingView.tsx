@@ -1,15 +1,17 @@
 import { StarFillIcon, StarIcon, TalkIcon } from "@/shared/assets/icons";
 import {
+  applyWordCardFavoriteState,
+  type ReadableWordCard,
+  toggleWordCardFavorite,
+  useWordCardFavoriteStore,
+  useWordCardsQuery,
+} from "@/features/word-card";
+import {
   addChildrenSelectedWord,
   removeChildrenSelectedWord,
   useChildrenSelectedWordsStore,
 } from "@/features/word-card/model/childrenSelectedWordsStore";
 import { buildChildrenWordRecommendations } from "@/features/word-card/model/childrenWordRecommendations";
-import {
-  type ParentsManagedWord,
-  toggleParentsManagedWordFavorite,
-  useParentsWordStore,
-} from "@/features/word-card/model/parentsWordStore";
 import { resolveChildrenCategoryCardClassName } from "@/features/word-card/model/childrenCategoryVisuals";
 import {
   renderParentsCategoryIcon,
@@ -139,6 +141,13 @@ type CategoryCardProps = {
   onPress?: () => void;
 };
 
+type ChildrenStateCardProps = {
+  title: string;
+  description: string;
+  actionLabel?: string;
+  onActionPress?: () => void;
+};
+
 function CategoryCard({
   cardClassName,
   icon,
@@ -164,9 +173,41 @@ function CategoryCard({
   );
 }
 
+function ChildrenStateCard({
+  title,
+  description,
+  actionLabel,
+  onActionPress,
+}: ChildrenStateCardProps) {
+  return (
+    <View className="rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
+      <Text className="typo-kid_20_b text-black_10">{title}</Text>
+      <Text className="mt-3 typo-caption_14_rg text-black_7">
+        {description}
+      </Text>
+      {actionLabel ? (
+        <Button
+          fullWidth
+          label={actionLabel}
+          onPress={onActionPress}
+          variant="secondary"
+          containerClassName="mt-5"
+          textClassName="typo-kid_16_b"
+        />
+      ) : null}
+    </View>
+  );
+}
+
 export function ChildrenSpeakingView() {
-  const { categories, words } = useParentsWordStore();
+  const { data, isError, isPending, refetch } = useWordCardsQuery();
+  const { favoriteByKey } = useWordCardFavoriteStore();
   const { selectedWordKeys } = useChildrenSelectedWordsStore();
+  const categories = data?.categories ?? [];
+  const words = applyWordCardFavoriteState({
+    favoriteByKey,
+    words: data?.words ?? [],
+  });
   const categoryRows = chunkItems(categories, 3);
   const [parentPassword, setParentPassword] = useState("");
   const [isParentModeModalVisible, setIsParentModeModalVisible] =
@@ -178,13 +219,14 @@ export function ChildrenSpeakingView() {
     .map((selectedWordKey) =>
       words.find((word) => word.key === selectedWordKey),
     )
-    .filter((word): word is ParentsManagedWord => Boolean(word));
+    .filter((word): word is ReadableWordCard => Boolean(word));
   const recommendedWords = buildChildrenWordRecommendations({
     selectedWordKeys,
     words,
   });
   const favoriteWordRows = chunkItems(favoriteWords, 3);
   const recommendedWordRows = chunkItems(recommendedWords, 3);
+  const hasWordCards = words.length > 0;
   const isSpeakDisabled = selectedWords.length === 0;
 
   const handleOpenParentModeModal = () => {
@@ -201,7 +243,7 @@ export function ChildrenSpeakingView() {
     router.replace("/parents/home");
   };
 
-  const handleSelectWord = (word: ParentsManagedWord) => {
+  const handleSelectWord = (word: ReadableWordCard) => {
     addChildrenSelectedWord(word.key);
   };
 
@@ -209,8 +251,12 @@ export function ChildrenSpeakingView() {
     removeChildrenSelectedWord(key);
   };
 
-  const handleToggleFavorite = (key: string) => {
-    toggleParentsManagedWordFavorite(key);
+  const handleToggleFavorite = (word: ReadableWordCard) => {
+    toggleWordCardFavorite(word);
+  };
+
+  const handleRetryLoadWordCards = () => {
+    void refetch();
   };
 
   const handleSpeakSelectedWords = async () => {
@@ -327,108 +373,172 @@ export function ChildrenSpeakingView() {
             </View>
 
             <View className="mt-8">
-              <Text className="typo-kid_20_b text-black_10">즐겨찾기</Text>
-              <View className="mt-5 gap-3">
-                {favoriteWordRows.map((row, rowIndex) => (
-                  <View
-                    className="flex-row gap-3"
-                    key={`favorite-row-${rowIndex + 1}`}
-                  >
-                    {row.map((word) => (
-                      <KeywordCard
-                        icon={renderParentsWordIcon(word.iconKey, 40)}
-                        isFavorite={word.is_favorite}
-                        key={word.key}
-                        onPress={() => handleSelectWord(word)}
-                        onPressFavorite={() => handleToggleFavorite(word.key)}
-                        text={word.text}
-                        variant="favorite"
-                      />
-                    ))}
-                    {row.length < 3
-                      ? Array.from({ length: 3 - row.length }).map((_, index) => (
-                          <View
-                            className="flex-1"
-                            key={`favorite-empty-${rowIndex + 1}-${index + 1}`}
-                          />
-                        ))
-                      : null}
-                  </View>
-                ))}
-              </View>
-            </View>
-
-            <View className="mt-8">
-              <Text className="typo-kid_20_b text-black_10">추천 단어</Text>
-              {recommendedWordRows.length > 0 ? (
-                <View className="mt-5 gap-3">
-                  {recommendedWordRows.map((row, rowIndex) => (
-                    <View
-                      className="flex-row gap-3"
-                      key={`recommended-row-${rowIndex + 1}`}
-                    >
-                      {row.map((word) => (
-                        <KeywordCard
-                          icon={renderParentsWordIcon(word.iconKey, 40)}
-                          isFavorite={word.is_favorite}
-                          key={word.key}
-                          onPress={() => handleSelectWord(word)}
-                          onPressFavorite={() => handleToggleFavorite(word.key)}
-                          text={word.text}
-                        />
-                      ))}
-                      {row.length < 3
-                        ? Array.from({ length: 3 - row.length }).map(
-                            (_, index) => (
-                              <View
-                                className="flex-1"
-                                key={`recommended-empty-${rowIndex + 1}-${index + 1}`}
-                              />
-                            ),
-                          )
-                        : null}
-                    </View>
-                  ))}
-                </View>
+              {isPending ? (
+                <ChildrenStateCard
+                  title="단어 카드를 불러오는 중이에요"
+                  description="말하기에 사용할 단어 카드와 카테고리를 준비하고 있어요."
+                />
               ) : null}
-            </View>
 
-            <View className="mt-8">
-              <Text className="typo-kid_20_b text-black_10">카테고리</Text>
+              {isError ? (
+                <ChildrenStateCard
+                  title="단어 카드를 불러오지 못했어요"
+                  description="잠시 후 다시 시도하거나 백엔드 연결 상태를 확인해주세요."
+                  actionLabel="다시 시도"
+                  onActionPress={handleRetryLoadWordCards}
+                />
+              ) : null}
 
-              <View className="mt-5 gap-3">
-                {categoryRows.map((row, rowIndex) => (
-                  <View
-                    className="flex-row gap-3"
-                    key={`category-row-${rowIndex + 1}`}
-                  >
-                    {row.map((category) => (
-                      <CategoryCard
-                        cardClassName={resolveChildrenCategoryCardClassName(
-                          category.id,
-                        )}
-                        icon={renderParentsCategoryIcon(category.id, 40)}
-                        key={category.id}
-                        label={category.label}
-                        onPress={() => {
-                          router.push({
-                            pathname: "/children/category/[categoryId]",
-                            params: { categoryId: category.id },
-                          });
-                        }}
-                      />
-                    ))}
-                    {row.length < 3
-                      ? Array.from({ length: 3 - row.length }).map((_, index) => (
+              {!isPending && !isError && !hasWordCards ? (
+                <ChildrenStateCard
+                  title="등록된 단어 카드가 아직 없어요"
+                  description="보여줄 단어 카드가 없어서 말하기 화면을 비워두었어요."
+                />
+              ) : null}
+
+              {!isPending && !isError && hasWordCards ? (
+                <>
+                  <Text className="typo-kid_20_b text-black_10">즐겨찾기</Text>
+                  {favoriteWordRows.length > 0 ? (
+                    <View className="mt-5 gap-3">
+                      {favoriteWordRows.map((row, rowIndex) => (
+                        <View
+                          className="flex-row gap-3"
+                          key={`favorite-row-${rowIndex + 1}`}
+                        >
+                          {row.map((word) => (
+                            <KeywordCard
+                              icon={renderParentsWordIcon(word.iconKey, 40)}
+                              isFavorite={word.is_favorite}
+                              key={word.key}
+                              onPress={() => handleSelectWord(word)}
+                              onPressFavorite={() => handleToggleFavorite(word)}
+                              text={word.text}
+                              variant="favorite"
+                            />
+                          ))}
+                          {row.length < 3
+                            ? Array.from({ length: 3 - row.length }).map(
+                                (_, index) => (
+                                  <View
+                                    className="flex-1"
+                                    key={`favorite-empty-${rowIndex + 1}-${index + 1}`}
+                                  />
+                                ),
+                              )
+                            : null}
+                        </View>
+                      ))}
+                    </View>
+                  ) : (
+                    <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
+                      <Text className="text-center typo-caption_14_md text-black_7">
+                        즐겨찾기한 단어가 아직 없어요.
+                      </Text>
+                    </View>
+                  )}
+
+                  <View className="mt-8">
+                    <Text className="typo-kid_20_b text-black_10">
+                      추천 단어
+                    </Text>
+                    {recommendedWordRows.length > 0 ? (
+                      <View className="mt-5 gap-3">
+                        {recommendedWordRows.map((row, rowIndex) => (
                           <View
-                            className="flex-1"
-                            key={`category-empty-${rowIndex + 1}-${index + 1}`}
-                          />
-                        ))
-                      : null}
+                            className="flex-row gap-3"
+                            key={`recommended-row-${rowIndex + 1}`}
+                          >
+                            {row.map((word) => (
+                              <KeywordCard
+                                icon={renderParentsWordIcon(word.iconKey, 40)}
+                                isFavorite={word.is_favorite}
+                                key={word.key}
+                                onPress={() => handleSelectWord(word)}
+                                onPressFavorite={() =>
+                                  handleToggleFavorite(word)
+                                }
+                                text={word.text}
+                              />
+                            ))}
+                            {row.length < 3
+                              ? Array.from({ length: 3 - row.length }).map(
+                                  (_, index) => (
+                                    <View
+                                      className="flex-1"
+                                      key={`recommended-empty-${rowIndex + 1}-${index + 1}`}
+                                    />
+                                  ),
+                                )
+                              : null}
+                          </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
+                        <Text className="text-center typo-caption_14_md text-black_7">
+                          {selectedWords.length > 0
+                            ? "추천할 단어가 아직 없어요."
+                            : "단어를 고르면 여기에 추천 단어가 보여요."}
+                        </Text>
+                      </View>
+                    )}
                   </View>
-                ))}
-              </View>
+
+                  <View className="mt-8">
+                    <Text className="typo-kid_20_b text-black_10">
+                      카테고리
+                    </Text>
+
+                    {categoryRows.length > 0 ? (
+                      <View className="mt-5 gap-3">
+                        {categoryRows.map((row, rowIndex) => (
+                          <View
+                            className="flex-row gap-3"
+                            key={`category-row-${rowIndex + 1}`}
+                          >
+                            {row.map((category) => (
+                              <CategoryCard
+                                cardClassName={resolveChildrenCategoryCardClassName(
+                                  category.id,
+                                )}
+                                icon={renderParentsCategoryIcon(
+                                  category.id,
+                                  40,
+                                )}
+                                key={category.id}
+                                label={category.label}
+                                onPress={() => {
+                                  router.push({
+                                    pathname: "/children/category/[categoryId]",
+                                    params: { categoryId: category.id },
+                                  });
+                                }}
+                              />
+                            ))}
+                            {row.length < 3
+                              ? Array.from({ length: 3 - row.length }).map(
+                                  (_, index) => (
+                                    <View
+                                      className="flex-1"
+                                      key={`category-empty-${rowIndex + 1}-${index + 1}`}
+                                    />
+                                  ),
+                                )
+                              : null}
+                          </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
+                        <Text className="text-center typo-caption_14_md text-black_7">
+                          표시할 카테고리가 아직 없어요.
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </>
+              ) : null}
             </View>
           </View>
         </ScrollView>
