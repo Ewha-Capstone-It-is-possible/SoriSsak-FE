@@ -473,9 +473,9 @@ export function ParentsReportView({
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-black_1" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-[#FFFFFF]" edges={["top"]}>
       <StatusBar style="dark" />
-      <View className="flex-1 bg-black_1">
+      <View className="flex-1 bg-[#FFFFFF]">
         <Header
           arrowColor={reportPalette.textPrimary}
           containerClassName="border-b border-black_4 bg-[#FFFFFF] px-4 py-2"

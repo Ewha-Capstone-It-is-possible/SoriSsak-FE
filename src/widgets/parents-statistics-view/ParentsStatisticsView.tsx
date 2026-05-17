@@ -75,7 +75,7 @@ function addDays(date: Date, amount: number) {
 }
 
 function buildStatisticsPreview({
-  date,
+  date: _date,
   mainTabId,
   periodLabel,
   subTabId,
@@ -85,9 +85,6 @@ function buildStatisticsPreview({
   periodLabel: string;
   subTabId: string;
 }): StatisticsPreview {
-  const dateLabel = formatDateLabel(date);
-  const weekdayLabel = dateLabel.split(" ")[1];
-
   if (mainTabId === "usage") {
     if (subTabId === "sentence") {
       return {
@@ -97,7 +94,7 @@ function buildStatisticsPreview({
           { label: "2위", value: "물 주세요 4회" },
           { label: "특징", value: "요구형 문장 비중 72%" },
         ],
-        summary: `${weekdayLabel}에는 즉각적인 요구를 담은 짧은 문장이 많이 나왔어요.`,
+        summary: "즉각적인 요구를 담은 짧은 문장이 많이 나왔어요.",
         title: "요구형 문장이 가장 많이 사용됐어요",
       };
     }
@@ -110,8 +107,8 @@ function buildStatisticsPreview({
           { label: "사람", value: "25%" },
           { label: "장소", value: "20%" },
         ],
-        summary: `${weekdayLabel} 데이터는 음식과 사람 카테고리에 집중되어 있어요.`,
-        title: `${dateLabel}에는 음식 관련 표현이 가장 두드러졌어요`,
+        summary: "음식과 사람 카테고리에 표현이 집중되어 있어요.",
+        title: "음식 관련 표현이 가장 두드러졌어요",
       };
     }
 
@@ -122,7 +119,7 @@ function buildStatisticsPreview({
         { label: "2위", value: "엄마 5회" },
         { label: "3위", value: "물 3회" },
       ],
-      summary: `${weekdayLabel}에는 기본 요구와 보호자 호명이 함께 자주 나타났어요.`,
+      summary: "기본 요구와 보호자 호명이 함께 자주 나타났어요.",
       title: "가장 많이 사용한 단어는 '밥'이에요",
     };
   }
@@ -136,8 +133,8 @@ function buildStatisticsPreview({
           { label: "이탈 신호", value: "집에 가고 싶어요 1회" },
           { label: "안정도", value: "보통 이상" },
         ],
-        summary: `${weekdayLabel} 데이터에서는 부정 표현이 낮게 유지돼 안정적인 흐름을 보였어요.`,
-        title: `${dateLabel}에는 부정 감정 표현이 크게 늘지 않았어요`,
+        summary: "부정 표현이 낮게 유지돼 안정적인 흐름을 보였어요.",
+        title: "부정 감정 표현이 크게 늘지 않았어요",
       };
     }
 
@@ -149,8 +146,9 @@ function buildStatisticsPreview({
           { label: "현재", value: "65%" },
           { label: "증가", value: "+35%p" },
         ],
-        summary: `${weekdayLabel}까지 누적된 기록 기준으로 긍정 감정 표현 비율이 꾸준히 상승 중이에요.`,
-        title: `${dateLabel} 시점 감정 표현 성장 흐름이 분명해요`,
+        summary:
+          "누적된 기록 기준으로 긍정 감정 표현 비율이 꾸준히 상승 중이에요.",
+        title: "감정 표현 성장 흐름이 분명해요",
       };
     }
 
@@ -161,8 +159,8 @@ function buildStatisticsPreview({
         { label: "선호 표현", value: "더 주세요 3회" },
         { label: "성장 포인트", value: "자발적 표현 증가" },
       ],
-      summary: `${weekdayLabel}에는 긍정 반응이 먼저 나오고, 이후 요구 표현으로 이어졌어요.`,
-      title: `${dateLabel}에는 긍정 감정 표현이 먼저 관찰됐어요`,
+      summary: "긍정 반응이 먼저 나오고, 이후 요구 표현으로 이어졌어요.",
+      title: "긍정 감정 표현이 먼저 관찰됐어요",
     };
   }
 
@@ -174,8 +172,8 @@ function buildStatisticsPreview({
         { label: "장소 연계", value: "놀이터 가고 싶어요" },
         { label: "패턴", value: "활동 제안형 증가" },
       ],
-      summary: `${weekdayLabel} 데이터에서는 놀이 맥락이 포함된 활동 문장이 자주 연결됐어요.`,
-      title: `${dateLabel}에는 활동 제안 패턴이 비교적 선명했어요`,
+      summary: "놀이 맥락이 포함된 활동 문장이 자주 연결됐어요.",
+      title: "활동 제안 패턴이 비교적 선명했어요",
     };
   }
 
@@ -187,8 +185,8 @@ function buildStatisticsPreview({
         { label: "거절", value: "싫어요 1회" },
         { label: "다음 목표", value: "감정 어휘 확장" },
       ],
-      summary: `${weekdayLabel} 기준 감정 표현은 아직 적지만, 표현 종류는 조금씩 늘고 있어요.`,
-      title: `${dateLabel}에는 감정 패턴이 짧게 나타났어요`,
+      summary: "감정 표현은 아직 적지만, 표현 종류는 조금씩 늘고 있어요.",
+      title: "감정 패턴이 짧게 나타났어요",
     };
   }
 
@@ -199,8 +197,8 @@ function buildStatisticsPreview({
       { label: "행동", value: "놀이터 가고 싶어요" },
       { label: "비중", value: "요구형 80%" },
     ],
-    summary: `${weekdayLabel}에는 원하는 것을 직접 요청하는 패턴이 가장 강했어요.`,
-    title: `${dateLabel}에는 요구 표현 중심 패턴이 유지됐어요`,
+    summary: "원하는 것을 직접 요청하는 패턴이 가장 강했어요.",
+    title: "요구 표현 중심 패턴이 유지됐어요",
   };
 }
 
