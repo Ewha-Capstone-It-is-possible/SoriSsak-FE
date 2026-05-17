@@ -1,6 +1,7 @@
 import ProfileImg from "@/shared/assets/images/ProfileImg.png";
 import { ImageCheckButton } from "@/shared/ui";
-import { Image, Pressable, Text, View } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { Alert, Image, Pressable, Text, View } from "react-native";
 import { FieldLabel } from "../components/FieldLabel";
 
 const PROFILE_COLOR_OPTIONS = [
@@ -32,16 +33,15 @@ export type ProfileColorValue = (typeof PROFILE_COLOR_OPTIONS)[number]["value"];
 export type VoiceGenderValue = (typeof VOICE_GENDER_OPTIONS)[number]["value"];
 export type VoiceAgeValue = (typeof VOICE_AGE_OPTIONS)[number]["value"];
 export type VoiceSpeedValue = (typeof VOICE_SPEED_OPTIONS)[number]["value"];
-export type ProfilePhotoOption = "demo-boy";
 
 type FifthStepContentProps = {
+  profileImageUri?: string;
   selectedProfileColor?: ProfileColorValue;
-  selectedProfilePhotoOption?: ProfilePhotoOption;
   selectedVoiceAge?: VoiceAgeValue;
   selectedVoiceGender?: VoiceGenderValue;
   selectedVoiceSpeed?: VoiceSpeedValue;
+  onChangeProfileImageUri: (value: string) => void;
   onSelectProfileColor: (value: ProfileColorValue) => void;
-  onSelectProfilePhotoOption: (value: ProfilePhotoOption) => void;
   onSelectVoiceAge: (value: VoiceAgeValue) => void;
   onSelectVoiceGender: (value: VoiceGenderValue) => void;
   onSelectVoiceSpeed: (value: VoiceSpeedValue) => void;
@@ -85,17 +85,46 @@ function VoiceOptionButton({
 }
 
 export function FifthStepContent({
+  profileImageUri,
   selectedProfileColor,
-  selectedProfilePhotoOption,
   selectedVoiceAge,
   selectedVoiceGender,
   selectedVoiceSpeed,
+  onChangeProfileImageUri,
   onSelectProfileColor,
-  onSelectProfilePhotoOption,
   onSelectVoiceAge,
   onSelectVoiceGender,
   onSelectVoiceSpeed,
 }: FifthStepContentProps) {
+  const handleUploadProfilePhoto = async () => {
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert("사진 접근 권한이 필요해요.", "갤러리 접근을 허용해주세요.");
+      return;
+    }
+
+    const imagePickerResult = await ImagePicker.launchImageLibraryAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      mediaTypes: ["images"],
+      quality: 0.8,
+    });
+
+    if (imagePickerResult.canceled) {
+      return;
+    }
+
+    const selectedAsset = imagePickerResult.assets[0];
+
+    if (!selectedAsset?.uri) {
+      return;
+    }
+
+    onChangeProfileImageUri(selectedAsset.uri);
+  };
+
   return (
     <View className="pb-10">
       <Text className="typo-kid_23_b text-black_10">프로필 설정</Text>
@@ -130,27 +159,28 @@ export function FifthStepContent({
         <FieldLabel label="프로필 사진" />
 
         <Pressable
-          accessibilityLabel="남자 아이 이미지"
+          accessibilityLabel="휴대폰에서 프로필 사진 업로드"
           accessibilityRole="button"
           className="mt-5 items-center rounded-[20px] bg-black_1 px-5 py-5"
-          onPress={() => onSelectProfilePhotoOption("demo-boy")}
+          onPress={handleUploadProfilePhoto}
           style={({ pressed }) => ({
-            borderColor:
-              selectedProfilePhotoOption === "demo-boy" ? "#FFDE02" : "#EAEAEA",
+            borderColor: profileImageUri ? "#FFDE02" : "#EAEAEA",
             borderWidth: 1,
             opacity: pressed ? 0.82 : 1,
           })}
         >
           <Image
             resizeMode="cover"
-            source={ProfileImg}
+            source={profileImageUri ? { uri: profileImageUri } : ProfileImg}
             style={{ borderRadius: 40, height: 80, width: 80 }}
           />
           <Text className="mt-4 typo-caption_14_md text-black_10">
-            남자 아이 이미지
+            휴대폰에서 사진 업로드
           </Text>
           <Text className="mt-2 typo-caption_12_md text-black_7">
-            데모용 프로필 사진이 적용되어 있어요.
+            {profileImageUri
+              ? "선택한 사진이 아이 프로필에 적용돼요."
+              : "갤러리에서 아이 사진을 선택해주세요."}
           </Text>
         </Pressable>
       </View>

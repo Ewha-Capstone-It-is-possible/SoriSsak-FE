@@ -14,7 +14,6 @@ import {
 import {
   FifthStepContent,
   type ProfileColorValue,
-  type ProfilePhotoOption,
   type VoiceAgeValue,
   type VoiceGenderValue,
   type VoiceSpeedValue,
@@ -99,9 +98,7 @@ export function OnboardingStepView() {
   const [selectedProfileColor, setSelectedProfileColor] = useState<
     ProfileColorValue | undefined
   >();
-  const [selectedProfilePhotoOption, setSelectedProfilePhotoOption] = useState<
-    ProfilePhotoOption | undefined
-  >();
+  const [profileImageUri, setProfileImageUri] = useState("");
   const [selectedVoiceGender, setSelectedVoiceGender] = useState<
     VoiceGenderValue | undefined
   >();
@@ -134,6 +131,7 @@ export function OnboardingStepView() {
     if (isLastStep) {
       updateOnboardingState({
         childName: childName.trim(),
+        profileImageUri,
         parentModeCode: parentModeCode.trim(),
       });
       router.replace("/children/speaking");
@@ -277,13 +275,13 @@ export function OnboardingStepView() {
       case 5:
         return (
           <FifthStepContent
+            onChangeProfileImageUri={setProfileImageUri}
             onSelectProfileColor={setSelectedProfileColor}
-            onSelectProfilePhotoOption={setSelectedProfilePhotoOption}
             onSelectVoiceAge={handleSelectVoiceAge}
             onSelectVoiceGender={handleSelectVoiceGender}
             onSelectVoiceSpeed={handleSelectVoiceSpeed}
+            profileImageUri={profileImageUri}
             selectedProfileColor={selectedProfileColor}
-            selectedProfilePhotoOption={selectedProfilePhotoOption}
             selectedVoiceAge={selectedVoiceAge}
             selectedVoiceGender={selectedVoiceGender}
             selectedVoiceSpeed={selectedVoiceSpeed}
