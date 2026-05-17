@@ -1,4 +1,4 @@
-import { DEMO_ONBOARDING_DATA } from "@/shared/configs";
+import { useOnboardingStore } from "@/features/onboarding";
 import {
   ChevronIcon,
   FeedbackIcon,
@@ -96,6 +96,8 @@ function SettingListItem({
 }
 
 function ParentProfileCard() {
+  const { childName } = useOnboardingStore();
+
   return (
     <View className="rounded-[15px] border border-[#06D66A] bg-black_1 px-5 py-[20px]">
       <View className="flex-row items-center">
@@ -106,7 +108,7 @@ function ParentProfileCard() {
           />
         </View>
         <Text className="ml-4 typo-kid_23_b text-black_10">
-          {DEMO_ONBOARDING_DATA.child.name}
+          {childName || "민준"}
         </Text>
       </View>
     </View>

@@ -1,4 +1,4 @@
-import { DEMO_ONBOARDING_DATA } from "@/shared/configs";
+import { updateOnboardingState } from "@/features/onboarding";
 import { BottomNavBar, Button } from "@/shared/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -62,26 +62,22 @@ export function OnboardingStepView() {
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === ONBOARDING_STEPS.length - 1;
 
-  const [childName, setChildName] = useState(DEMO_ONBOARDING_DATA.child.name);
-  const [birthDate, setBirthDate] = useState(
-    DEMO_ONBOARDING_DATA.child.birthDate,
-  );
+  const [childName, setChildName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const [selectedGender, setSelectedGender] = useState<GenderValue>("male");
   const [selectedSpeakingLevel, setSelectedSpeakingLevel] =
     useState<SpeakingLevelValue>("none");
 
-  const [parentModeCode, setParentModeCode] = useState(
-    DEMO_ONBOARDING_DATA.onboarding.parentModeCode,
-  );
+  const [parentModeCode, setParentModeCode] = useState("");
   const [selectedImageMood, setSelectedImageMood] = useState<
     ImageMoodValue | undefined
-  >(DEMO_ONBOARDING_DATA.onboarding.imageMood);
+  >();
   const [selectedReportMethods, setSelectedReportMethods] = useState<
     ReportMethodValue[]
-  >([...DEMO_ONBOARDING_DATA.onboarding.reportMethods]);
+  >([]);
   const [selectedSensitivities, setSelectedSensitivities] = useState<
     SensitivityValue[]
-  >([...DEMO_ONBOARDING_DATA.onboarding.sensitivities]);
+  >([]);
 
   const [selectedCognitiveAssessments, setSelectedCognitiveAssessments] =
     useState<CognitiveAssessmentValue[]>([]);
@@ -92,29 +88,29 @@ export function OnboardingStepView() {
   );
   const [selectedFrequentPhrases, setSelectedFrequentPhrases] = useState<
     FrequentPhraseValue[]
-  >([...DEMO_ONBOARDING_DATA.onboarding.frequentPhrases]);
+  >([]);
   const [selectedFavoriteWords, setSelectedFavoriteWords] = useState<
     FavoriteWordValue[]
-  >([...DEMO_ONBOARDING_DATA.onboarding.favoriteWords]);
+  >([]);
   const [selectedRecommendedWords, setSelectedRecommendedWords] = useState<
     RecommendedWordValue[]
-  >([...DEMO_ONBOARDING_DATA.onboarding.recommendedWords]);
+  >([]);
 
   const [selectedProfileColor, setSelectedProfileColor] = useState<
     ProfileColorValue | undefined
-  >(DEMO_ONBOARDING_DATA.onboarding.profileColor);
+  >();
   const [selectedProfilePhotoOption, setSelectedProfilePhotoOption] = useState<
     ProfilePhotoOption | undefined
-  >(DEMO_ONBOARDING_DATA.onboarding.profilePhotoOption);
+  >();
   const [selectedVoiceGender, setSelectedVoiceGender] = useState<
     VoiceGenderValue | undefined
-  >(DEMO_ONBOARDING_DATA.onboarding.voiceGender);
+  >();
   const [selectedVoiceAge, setSelectedVoiceAge] = useState<
     VoiceAgeValue | undefined
-  >(DEMO_ONBOARDING_DATA.onboarding.voiceAge);
+  >();
   const [selectedVoiceSpeed, setSelectedVoiceSpeed] = useState<
     VoiceSpeedValue | undefined
-  >(DEMO_ONBOARDING_DATA.onboarding.voiceSpeed);
+  >();
 
   const moveToStep = (nextStep: number) => {
     router.replace({
@@ -136,6 +132,10 @@ export function OnboardingStepView() {
 
   const handleNext = () => {
     if (isLastStep) {
+      updateOnboardingState({
+        childName: childName.trim(),
+        parentModeCode: parentModeCode.trim(),
+      });
       router.replace("/children/speaking");
       return;
     }
