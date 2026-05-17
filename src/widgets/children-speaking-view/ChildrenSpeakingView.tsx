@@ -1,3 +1,4 @@
+import { DEMO_ONBOARDING_DATA } from "@/shared/configs";
 import { StarFillIcon, StarIcon, TalkIcon } from "@/shared/assets/icons";
 import { useExpressionSave } from "@/features/expression-creation";
 import {
@@ -251,6 +252,13 @@ export function ChildrenSpeakingView() {
   };
 
   const handleConfirmParentMode = () => {
+    if (
+      parentPassword.trim() !== DEMO_ONBOARDING_DATA.onboarding.parentModeCode
+    ) {
+      Alert.alert("비밀번호가 올바르지 않아요.");
+      return;
+    }
+
     handleCloseParentModeModal();
     router.replace("/parents/home");
   };
@@ -360,6 +368,7 @@ export function ChildrenSpeakingView() {
         <View className="px-[30px] pt-4">
           <ProfileRoleHeader
             activeRole="children"
+            name={DEMO_ONBOARDING_DATA.child.name}
             onParentsPress={handleOpenParentModeModal}
           />
         </View>

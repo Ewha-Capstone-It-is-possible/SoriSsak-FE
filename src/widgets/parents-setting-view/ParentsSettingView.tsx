@@ -1,3 +1,4 @@
+import { DEMO_ONBOARDING_DATA } from "@/shared/configs";
 import {
   ChevronIcon,
   FeedbackIcon,
@@ -104,7 +105,9 @@ function ParentProfileCard() {
             style={{ height: "100%", width: "100%" }}
           />
         </View>
-        <Text className="ml-4 typo-kid_23_b text-black_10">김서준</Text>
+        <Text className="ml-4 typo-kid_23_b text-black_10">
+          {DEMO_ONBOARDING_DATA.child.name}
+        </Text>
       </View>
     </View>
   );

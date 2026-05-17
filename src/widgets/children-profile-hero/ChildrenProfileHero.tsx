@@ -1,3 +1,4 @@
+import { DEMO_ONBOARDING_DATA } from "@/shared/configs";
 import ProfileImg from "@/shared/assets/images/ProfileImg.png";
 import type { ImageSourcePropType } from "react-native";
 import { Image, Text, View } from "react-native";
@@ -9,7 +10,7 @@ type ChildrenProfileHeroProps = {
 
 export default function ChildrenProfileHero({
   imageSource = ProfileImg,
-  name = "김서준",
+  name = DEMO_ONBOARDING_DATA.child.name,
 }: ChildrenProfileHeroProps) {
   return (
     <View className="items-center">
