@@ -1,4 +1,5 @@
 import { StarFillIcon, StarIcon, TalkIcon } from "@/shared/assets/icons";
+import { useExpressionSave } from "@/features/expression-creation";
 import {
   applyWordCardFavoriteState,
   type ReadableWordCard,
@@ -7,8 +8,11 @@ import {
   useWordCardFavoriteStore,
   useWordCardsQuery,
 } from "@/features/word-card";
-import { useChildrenSelectedWordsStore } from "@/features/word-card/model/childrenSelectedWordsStore";
 import { resolveChildrenCategoryCardClassName } from "@/features/word-card/model/childrenCategoryVisuals";
+import {
+  clearChildrenSelectedWords,
+  useChildrenSelectedWordsStore,
+} from "@/features/word-card/model/childrenSelectedWordsStore";
 import {
   renderParentsCategoryIcon,
   renderParentsWordIcon,
@@ -18,7 +22,7 @@ import * as Speech from "expo-speech";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ProfileRoleHeader } from "../profile-role-header/ProfileRoleHeader";
 
@@ -209,8 +213,13 @@ export function ChildrenSpeakingView() {
   const [isParentModeModalVisible, setIsParentModeModalVisible] =
     useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [lastSavedSentenceText, setLastSavedSentenceText] = useState<
+    string | null
+  >(null);
   const speechRequestIdRef = useRef(0);
   const favoriteWords = words.filter((word) => word.is_favorite);
+  const { hasSaveExpressionError, isSaveExpressionPending, saveExpression } =
+    useExpressionSave();
   const {
     handleRemoveSelectedWord,
     handleSelectWord,
@@ -229,7 +238,8 @@ export function ChildrenSpeakingView() {
   const favoriteWordRows = chunkItems(favoriteWords, 3);
   const recommendedWordRows = chunkItems(recommendedWords, 3);
   const hasWordCards = words.length > 0;
-  const isSpeakDisabled = selectedWords.length === 0;
+  const isSpeakDisabled =
+    selectedWords.length === 0 || isSaveExpressionPending || isSpeaking;
 
   const handleOpenParentModeModal = () => {
     setIsParentModeModalVisible(true);
@@ -253,6 +263,34 @@ export function ChildrenSpeakingView() {
     void refetch();
   };
 
+  const handleSaveExpression = async ({
+    requestId,
+    sentenceText,
+  }: {
+    requestId: number;
+    sentenceText: string;
+  }) => {
+    const savedExpression = await saveExpression({
+      playedTts: true,
+      sentenceText,
+    });
+
+    if (speechRequestIdRef.current !== requestId) {
+      return;
+    }
+
+    if (!savedExpression) {
+      Alert.alert(
+        "문장 저장에 실패했어요.",
+        "네트워크 상태를 확인한 뒤 다시 시도해주세요.",
+      );
+      return;
+    }
+
+    clearChildrenSelectedWords();
+    setLastSavedSentenceText(savedExpression.sentence_text);
+  };
+
   const handleSpeakSelectedWords = async () => {
     if (selectedWords.length === 0) {
       return;
@@ -261,6 +299,7 @@ export function ChildrenSpeakingView() {
     speechRequestIdRef.current += 1;
     const requestId = speechRequestIdRef.current;
     const speakQueue = selectedWords.map((word) => word.text);
+    const sentenceText = speakQueue.join(" ");
 
     await Speech.stop();
     setIsSpeaking(true);
@@ -273,6 +312,10 @@ export function ChildrenSpeakingView() {
             ? () => {
                 if (speechRequestIdRef.current === requestId) {
                   setIsSpeaking(false);
+                  void handleSaveExpression({
+                    requestId,
+                    sentenceText,
+                  });
                 }
               }
             : undefined,
@@ -294,6 +337,7 @@ export function ChildrenSpeakingView() {
 
   useEffect(() => {
     if (selectedWords.length > 0) {
+      setLastSavedSentenceText(null);
       return;
     }
 
@@ -364,6 +408,21 @@ export function ChildrenSpeakingView() {
                   아래 단어를 누르면 여기에 차례대로 담겨요.
                 </Text>
               )}
+              {isSaveExpressionPending ? (
+                <Text className="mt-3 typo-caption_14_md text-black_7">
+                  문장을 저장하고 있어요.
+                </Text>
+              ) : null}
+              {!isSaveExpressionPending && lastSavedSentenceText ? (
+                <Text className="mt-3 typo-caption_14_md text-black_7">
+                  {`"${lastSavedSentenceText}" 문장을 저장했어요.`}
+                </Text>
+              ) : null}
+              {!isSaveExpressionPending && hasSaveExpressionError ? (
+                <Text className="mt-3 typo-caption_14_md text-black_7">
+                  문장 저장에 실패했어요. 다시 말하기를 눌러 저장해주세요.
+                </Text>
+              ) : null}
             </View>
 
             <View className="mt-8">
