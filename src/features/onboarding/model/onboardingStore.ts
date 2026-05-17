@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 
 type OnboardingState = {
   childName: string;
+  profileImageUri: string;
   parentModeCode: string;
 };
 
@@ -9,6 +10,7 @@ const listeners = new Set<() => void>();
 
 let onboardingState: OnboardingState = {
   childName: "",
+  profileImageUri: "",
   parentModeCode: "",
 };
 
