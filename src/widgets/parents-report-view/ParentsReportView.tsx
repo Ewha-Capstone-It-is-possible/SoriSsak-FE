@@ -1,12 +1,16 @@
 import { ShareIcon } from "@/shared/assets/icons";
-import { Header, IconTextButton } from "@/shared/ui";
+import { Button, Header, IconTextButton } from "@/shared/ui";
+import * as FileSystem from "expo-file-system/legacy";
+import * as Print from "expo-print";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import type { ReactNode } from "react";
-import { ScrollView, Share, Text, View } from "react-native";
+import * as Sharing from "expo-sharing";
+import { type ReactNode, useState } from "react";
+import { Alert, Linking, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, G } from "react-native-svg";
 import { ParentsBottomNav } from "../parents-bottom-nav/ParentsBottomNav";
+import { buildParentsReportPdfHtml } from "./reportPdfTemplate";
 
 type ParentsReportViewProps = {
   showBackButton?: boolean;
@@ -113,13 +117,28 @@ const patternGroups: PatternGroup[] = [
 const reportSummary =
   "아이의 최근 1주일 의사표현 패턴을 기반으로 생성된 리포트입니다.";
 
-const shareMessage = [
-  reportSummary,
-  "",
-  "핵심 요약",
-  "자주 사용한 단어: 밥, 엄마, 놀이터, 물, 더",
-  "주요 패턴: 요구 표현 중심, 감정 표현은 초기 30%에서 현재 65%까지 증가",
-].join("\n");
+const createTwoDigitNumber = (value: number) => `${value}`.padStart(2, "0");
+
+const createReportGeneratedDateLabel = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = createTwoDigitNumber(today.getMonth() + 1);
+  const date = createTwoDigitNumber(today.getDate());
+
+  return `${year}.${month}.${date}`;
+};
+
+const createReportPdfFileName = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = createTwoDigitNumber(now.getMonth() + 1);
+  const date = createTwoDigitNumber(now.getDate());
+  const hour = createTwoDigitNumber(now.getHours());
+  const minute = createTwoDigitNumber(now.getMinutes());
+  const second = createTwoDigitNumber(now.getSeconds());
+
+  return `sorrissak-report-${year}${month}${date}-${hour}${minute}${second}.pdf`;
+};
 
 function SectionCard({
   children,
@@ -466,10 +485,100 @@ function PatternSection() {
 export function ParentsReportView({
   showBackButton = true,
 }: ParentsReportViewProps) {
-  const handleShareReport = async () => {
-    await Share.share({
-      message: shareMessage,
+  const [generatedPdfUri, setGeneratedPdfUri] = useState<string | null>(null);
+  const [isSharingReport, setIsSharingReport] = useState(false);
+
+  const openGeneratedPdf = async (pdfUri: string) => {
+    try {
+      await Linking.openURL(pdfUri);
+    } catch {
+      Alert.alert(
+        "PDF를 열 수 없어요.",
+        "기기에서 파일 열기를 지원하지 않으면 공유 시트에서 확인해주세요.",
+      );
+    }
+  };
+
+  const createReportPdf = async () => {
+    const pdfHtml = buildParentsReportPdfHtml({
+      categoryUsageStats,
+      generatedDateLabel: createReportGeneratedDateLabel(),
+      patternGroups,
+      patternStats,
+      reportSummary,
+      sentenceUsageStats,
+      topWords,
     });
+
+    const printResult = await Print.printToFileAsync({
+      html: pdfHtml,
+    });
+    const targetDirectory =
+      FileSystem.documentDirectory ?? FileSystem.cacheDirectory;
+
+    if (!targetDirectory) {
+      return printResult.uri;
+    }
+
+    const targetUri = `${targetDirectory}${createReportPdfFileName()}`;
+
+    await FileSystem.copyAsync({
+      from: printResult.uri,
+      to: targetUri,
+    });
+
+    return targetUri;
+  };
+
+  const handleShareReport = async () => {
+    if (isSharingReport) {
+      return;
+    }
+
+    setIsSharingReport(true);
+
+    try {
+      const isSharingAvailable = await Sharing.isAvailableAsync();
+
+      if (!isSharingAvailable) {
+        Alert.alert(
+          "공유를 사용할 수 없어요.",
+          "이 기기에서는 PDF 공유를 지원하지 않습니다.",
+        );
+        return;
+      }
+
+      const pdfUri = await createReportPdf();
+
+      setGeneratedPdfUri(pdfUri);
+
+      await Sharing.shareAsync(pdfUri, {
+        UTI: "com.adobe.pdf",
+        dialogTitle: "리포트 PDF 공유",
+        mimeType: "application/pdf",
+      });
+
+      Alert.alert(
+        "PDF를 저장했어요.",
+        "공유 후에도 파일을 다시 열 수 있어요.",
+        [
+          {
+            text: "PDF 열기",
+            onPress: () => {
+              void openGeneratedPdf(pdfUri);
+            },
+          },
+          {
+            text: "닫기",
+            style: "cancel",
+          },
+        ],
+      );
+    } catch {
+      Alert.alert("PDF 공유에 실패했어요.", "잠시 후 다시 시도해주세요.");
+    } finally {
+      setIsSharingReport(false);
+    }
   };
 
   return (
@@ -529,14 +638,27 @@ export function ParentsReportView({
           <IconTextButton
             accessibilityLabel="리포트 공유하기"
             containerClassName="self-stretch rounded-[22px] border-[#04CF5A] bg-[#04CF5A]"
+            disabled={isSharingReport}
             icon={<ShareIcon color="#121212" height={18} width={18} />}
-            label="공유하기"
+            label={isSharingReport ? "PDF 생성 중..." : "공유하기"}
             onPress={() => {
               void handleShareReport();
             }}
             style={{ width: "100%" }}
             textClassName="typo-kid_16_b text-[#FFFFFF]"
           />
+
+          {generatedPdfUri ? (
+            <Button
+              containerClassName="mt-3"
+              fullWidth
+              label="PDF 열기"
+              onPress={() => {
+                void openGeneratedPdf(generatedPdfUri);
+              }}
+              variant="secondary"
+            />
+          ) : null}
         </View>
 
         <ParentsBottomNav activeTab="statistics" />
