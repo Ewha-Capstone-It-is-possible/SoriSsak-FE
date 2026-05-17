@@ -3,15 +3,11 @@ import {
   applyWordCardFavoriteState,
   type ReadableWordCard,
   toggleWordCardFavorite,
+  useChildrenWordCardActions,
   useWordCardFavoriteStore,
   useWordCardsQuery,
 } from "@/features/word-card";
-import {
-  addChildrenSelectedWord,
-  removeChildrenSelectedWord,
-  useChildrenSelectedWordsStore,
-} from "@/features/word-card/model/childrenSelectedWordsStore";
-import { buildChildrenWordRecommendations } from "@/features/word-card/model/childrenWordRecommendations";
+import { useChildrenSelectedWordsStore } from "@/features/word-card/model/childrenSelectedWordsStore";
 import { resolveChildrenCategoryCardClassName } from "@/features/word-card/model/childrenCategoryVisuals";
 import {
   renderParentsCategoryIcon,
@@ -215,12 +211,18 @@ export function ChildrenSpeakingView() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const speechRequestIdRef = useRef(0);
   const favoriteWords = words.filter((word) => word.is_favorite);
-  const selectedWords = selectedWordKeys
-    .map((selectedWordKey) =>
-      words.find((word) => word.key === selectedWordKey),
-    )
-    .filter((word): word is ReadableWordCard => Boolean(word));
-  const recommendedWords = buildChildrenWordRecommendations({
+  const {
+    handleRemoveSelectedWord,
+    handleSelectWord,
+    hasRecommendationError,
+    isRecommendationPending,
+    recommendedWords,
+    retryRecommendations,
+    selectedWords,
+  } = useChildrenWordCardActions({
+    context: {
+      screen: "children-speaking-home",
+    },
     selectedWordKeys,
     words,
   });
@@ -241,14 +243,6 @@ export function ChildrenSpeakingView() {
   const handleConfirmParentMode = () => {
     handleCloseParentModeModal();
     router.replace("/parents/home");
-  };
-
-  const handleSelectWord = (word: ReadableWordCard) => {
-    addChildrenSelectedWord(word.key);
-  };
-
-  const handleRemoveSelectedWord = (key: string) => {
-    removeChildrenSelectedWord(key);
   };
 
   const handleToggleFavorite = (word: ReadableWordCard) => {
@@ -442,7 +436,24 @@ export function ChildrenSpeakingView() {
                     <Text className="typo-kid_20_b text-black_10">
                       추천 단어
                     </Text>
-                    {recommendedWordRows.length > 0 ? (
+                    {isRecommendationPending ? (
+                      <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
+                        <Text className="text-center typo-caption_14_md text-black_7">
+                          추천 단어를 불러오는 중이에요.
+                        </Text>
+                      </View>
+                    ) : null}
+                    {!isRecommendationPending && hasRecommendationError ? (
+                      <ChildrenStateCard
+                        title="추천 단어를 불러오지 못했어요"
+                        description="잠시 후 다시 시도해주세요."
+                        actionLabel="다시 시도"
+                        onActionPress={retryRecommendations}
+                      />
+                    ) : null}
+                    {!isRecommendationPending &&
+                    !hasRecommendationError &&
+                    recommendedWordRows.length > 0 ? (
                       <View className="mt-5 gap-3">
                         {recommendedWordRows.map((row, rowIndex) => (
                           <View
@@ -474,7 +485,10 @@ export function ChildrenSpeakingView() {
                           </View>
                         ))}
                       </View>
-                    ) : (
+                    ) : null}
+                    {!isRecommendationPending &&
+                    !hasRecommendationError &&
+                    recommendedWordRows.length === 0 ? (
                       <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
                         <Text className="text-center typo-caption_14_md text-black_7">
                           {selectedWords.length > 0
@@ -482,7 +496,7 @@ export function ChildrenSpeakingView() {
                             : "단어를 고르면 여기에 추천 단어가 보여요."}
                         </Text>
                       </View>
-                    )}
+                    ) : null}
                   </View>
 
                   <View className="mt-8">
