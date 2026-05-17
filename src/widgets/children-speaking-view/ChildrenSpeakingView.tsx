@@ -1,3 +1,4 @@
+import { useOnboardingStore } from "@/features/onboarding";
 import { StarFillIcon, StarIcon, TalkIcon } from "@/shared/assets/icons";
 import { useExpressionSave } from "@/features/expression-creation";
 import {
@@ -201,6 +202,8 @@ function ChildrenStateCard({
 
 export function ChildrenSpeakingView() {
   const { data, isError, isPending, refetch } = useWordCardsQuery();
+  const { childName, parentModeCode: onboardingParentModeCode } =
+    useOnboardingStore();
   const { favoriteByKey } = useWordCardFavoriteStore();
   const { selectedWordKeys } = useChildrenSelectedWordsStore();
   const categories = data?.categories ?? [];
@@ -251,6 +254,13 @@ export function ChildrenSpeakingView() {
   };
 
   const handleConfirmParentMode = () => {
+    const resolvedParentModeCode = onboardingParentModeCode.trim() || "0518";
+
+    if (parentPassword.trim() !== resolvedParentModeCode) {
+      Alert.alert("비밀번호가 올바르지 않아요.");
+      return;
+    }
+
     handleCloseParentModeModal();
     router.replace("/parents/home");
   };
@@ -360,6 +370,7 @@ export function ChildrenSpeakingView() {
         <View className="px-[30px] pt-4">
           <ProfileRoleHeader
             activeRole="children"
+            name={childName || undefined}
             onParentsPress={handleOpenParentModeModal}
           />
         </View>

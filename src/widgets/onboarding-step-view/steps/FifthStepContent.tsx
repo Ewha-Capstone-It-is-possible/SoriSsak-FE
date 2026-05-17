@@ -1,8 +1,7 @@
 import ProfileImg from "@/shared/assets/images/ProfileImg.png";
-import { PlusIcon } from "@/shared/assets/icons";
-import type { ReactNode } from "react";
-import { Image, Pressable, Text, View } from "react-native";
 import { ImageCheckButton } from "@/shared/ui";
+import * as ImagePicker from "expo-image-picker";
+import { Alert, Image, Pressable, Text, View } from "react-native";
 import { FieldLabel } from "../components/FieldLabel";
 
 const PROFILE_COLOR_OPTIONS = [
@@ -14,59 +13,45 @@ const PROFILE_COLOR_OPTIONS = [
   { color: "#FFA046", value: "orange" },
 ] as const;
 
-const VOICE_SETTING_OPTIONS = [
-  { label: "성별", value: "gender" },
-  { label: "나이", value: "age" },
-  { label: "속도", value: "speed" },
+const VOICE_GENDER_OPTIONS = [
+  { label: "여성", value: "female" },
+  { label: "남성", value: "male" },
+] as const;
+
+const VOICE_AGE_OPTIONS = [
+  { label: "어린이", value: "child" },
+  { label: "성인", value: "adult" },
+] as const;
+
+const VOICE_SPEED_OPTIONS = [
+  { label: "느림", value: "slow" },
+  { label: "보통", value: "medium" },
+  { label: "빠름", value: "fast" },
 ] as const;
 
 export type ProfileColorValue = (typeof PROFILE_COLOR_OPTIONS)[number]["value"];
-export type VoiceSettingValue = (typeof VOICE_SETTING_OPTIONS)[number]["value"];
-export type ProfilePhotoOption = "default" | "upload";
+export type VoiceGenderValue = (typeof VOICE_GENDER_OPTIONS)[number]["value"];
+export type VoiceAgeValue = (typeof VOICE_AGE_OPTIONS)[number]["value"];
+export type VoiceSpeedValue = (typeof VOICE_SPEED_OPTIONS)[number]["value"];
 
 type FifthStepContentProps = {
+  profileImageUri?: string;
   selectedProfileColor?: ProfileColorValue;
-  selectedProfilePhotoOption?: ProfilePhotoOption;
-  selectedVoiceSettings: VoiceSettingValue[];
+  selectedVoiceAge?: VoiceAgeValue;
+  selectedVoiceGender?: VoiceGenderValue;
+  selectedVoiceSpeed?: VoiceSpeedValue;
+  onChangeProfileImageUri: (value: string) => void;
   onSelectProfileColor: (value: ProfileColorValue) => void;
-  onSelectProfilePhotoOption: (value: ProfilePhotoOption) => void;
-  onToggleVoiceSetting: (value: VoiceSettingValue) => void;
+  onSelectVoiceAge: (value: VoiceAgeValue) => void;
+  onSelectVoiceGender: (value: VoiceGenderValue) => void;
+  onSelectVoiceSpeed: (value: VoiceSpeedValue) => void;
 };
 
 function joinClasses(...classNames: (string | undefined | false | null)[]) {
   return classNames.filter(Boolean).join(" ");
 }
 
-function ProfilePhotoCard({
-  label,
-  icon,
-  isSelected = false,
-  onPress,
-}: {
-  label: string;
-  icon: ReactNode;
-  isSelected?: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      className="h-[112px] w-[115px] items-center justify-center rounded-[20px] bg-black_1"
-      onPress={onPress}
-      style={({ pressed }) => ({
-        borderColor: isSelected ? "#FFDE02" : "#EAEAEA",
-        borderWidth: 1,
-        opacity: pressed ? 0.82 : 1,
-      })}
-    >
-      {icon}
-      <Text className="mt-3 typo-caption_14_rg text-black_7">{label}</Text>
-    </Pressable>
-  );
-}
-
-function PlaceholderSettingField({
+function VoiceOptionButton({
   label,
   isSelected = false,
   onPress,
@@ -100,13 +85,46 @@ function PlaceholderSettingField({
 }
 
 export function FifthStepContent({
+  profileImageUri,
   selectedProfileColor,
-  selectedProfilePhotoOption,
-  selectedVoiceSettings,
+  selectedVoiceAge,
+  selectedVoiceGender,
+  selectedVoiceSpeed,
+  onChangeProfileImageUri,
   onSelectProfileColor,
-  onSelectProfilePhotoOption,
-  onToggleVoiceSetting,
+  onSelectVoiceAge,
+  onSelectVoiceGender,
+  onSelectVoiceSpeed,
 }: FifthStepContentProps) {
+  const handleUploadProfilePhoto = async () => {
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert("사진 접근 권한이 필요해요.", "갤러리 접근을 허용해주세요.");
+      return;
+    }
+
+    const imagePickerResult = await ImagePicker.launchImageLibraryAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      mediaTypes: ["images"],
+      quality: 0.8,
+    });
+
+    if (imagePickerResult.canceled) {
+      return;
+    }
+
+    const selectedAsset = imagePickerResult.assets[0];
+
+    if (!selectedAsset?.uri) {
+      return;
+    }
+
+    onChangeProfileImageUri(selectedAsset.uri);
+  };
+
   return (
     <View className="pb-10">
       <Text className="typo-kid_23_b text-black_10">프로필 설정</Text>
@@ -140,44 +158,76 @@ export function FifthStepContent({
       <View className="mt-10">
         <FieldLabel label="프로필 사진" />
 
-        <View className="flex-row items-center gap-4 mt-5">
-          <ProfilePhotoCard
-            icon={
-              <Image
-                resizeMode="cover"
-                source={ProfileImg}
-                style={{ borderRadius: 26, height: 52, width: 52 }}
-              />
-            }
-            isSelected={selectedProfilePhotoOption === "default"}
-            label="기본 이미지"
-            onPress={() => onSelectProfilePhotoOption("default")}
+        <Pressable
+          accessibilityLabel="휴대폰에서 프로필 사진 업로드"
+          accessibilityRole="button"
+          className="mt-5 items-center rounded-[20px] bg-black_1 px-5 py-5"
+          onPress={handleUploadProfilePhoto}
+          style={({ pressed }) => ({
+            borderColor: profileImageUri ? "#FFDE02" : "#EAEAEA",
+            borderWidth: 1,
+            opacity: pressed ? 0.82 : 1,
+          })}
+        >
+          <Image
+            resizeMode="cover"
+            source={profileImageUri ? { uri: profileImageUri } : ProfileImg}
+            style={{ borderRadius: 40, height: 80, width: 80 }}
           />
-          <ProfilePhotoCard
-            icon={
-              <View className="h-[52px] w-[52px] items-center justify-center rounded-full border border-black_4">
-                <PlusIcon color="#FF4CB8" height={24} width={24} />
-              </View>
-            }
-            isSelected={selectedProfilePhotoOption === "upload"}
-            label="사진 업로드"
-            onPress={() => onSelectProfilePhotoOption("upload")}
-          />
-        </View>
+          <Text className="mt-4 typo-caption_14_md text-black_10">
+            휴대폰에서 사진 업로드
+          </Text>
+          <Text className="mt-2 typo-caption_12_md text-black_7">
+            {profileImageUri
+              ? "선택한 사진이 아이 프로필에 적용돼요."
+              : "갤러리에서 아이 사진을 선택해주세요."}
+          </Text>
+        </Pressable>
       </View>
 
       <View className="mt-10">
         <Text className="typo-kid_20_b text-black_10">음성 설정</Text>
 
-        <View className="flex-row items-center gap-3 mt-5">
-          {VOICE_SETTING_OPTIONS.map(({ label, value }) => (
-            <PlaceholderSettingField
-              isSelected={selectedVoiceSettings.includes(value)}
-              key={value}
-              label={label}
-              onPress={() => onToggleVoiceSetting(value)}
-            />
-          ))}
+        <View className="mt-5">
+          <Text className="typo-caption_14_md text-black_8">성별</Text>
+          <View className="mt-3 flex-row items-center gap-3">
+            {VOICE_GENDER_OPTIONS.map(({ label, value }) => (
+              <VoiceOptionButton
+                isSelected={selectedVoiceGender === value}
+                key={value}
+                label={label}
+                onPress={() => onSelectVoiceGender(value)}
+              />
+            ))}
+          </View>
+        </View>
+
+        <View className="mt-6">
+          <Text className="typo-caption_14_md text-black_8">나이</Text>
+          <View className="mt-3 flex-row items-center gap-3">
+            {VOICE_AGE_OPTIONS.map(({ label, value }) => (
+              <VoiceOptionButton
+                isSelected={selectedVoiceAge === value}
+                key={value}
+                label={label}
+                onPress={() => onSelectVoiceAge(value)}
+              />
+            ))}
+          </View>
+        </View>
+
+        <View className="mt-6">
+          <Text className="typo-caption_14_md text-black_8">속도</Text>
+          <View className="mt-3 flex-row items-center gap-3">
+            {VOICE_SPEED_OPTIONS.map(({ label, value }) => (
+              <VoiceOptionButton
+                isSelected={selectedVoiceSpeed === value}
+                key={value}
+                label={label}
+                onPress={() => onSelectVoiceSpeed(value)}
+              />
+            ))}
+          </View>
         </View>
       </View>
 
@@ -187,9 +237,6 @@ export function FifthStepContent({
         </Text>
         <Text className="mt-1 text-center typo-kid_16_air text-black_8">
           소리싹이 아이의 성장에 동행하겠습니다.
-        </Text>
-        <Text className="mt-4" style={{ fontSize: 40, lineHeight: 46 }}>
-          🌱
         </Text>
       </View>
     </View>

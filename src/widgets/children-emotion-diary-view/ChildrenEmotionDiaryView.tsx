@@ -30,30 +30,57 @@ type EmotionDiaryEntry = {
 
 const EMOTION_DIARY_ENTRIES: EmotionDiaryEntry[] = [
   {
-    id: "2026-05-08",
-    dateLabel: "5.8 금",
-    moodLabel: "기쁨",
+    id: "2026-05-12",
+    dateLabel: "5.12 화",
+    moodLabel: "차분",
     descriptionParagraphs: [
-      "오늘은 좋아하는 간식을 고르며 먼저 웃는 표정을 보여주었고, 원하는 것을 또렷하게 말하려는 시도가 여러 번 관찰되었어요.",
-      "이후 놀이 시간에는 보호자와 함께 이야기 카드를 고르며 표현을 이어갔고, 긍정적인 감정 표현이 자연스럽게 연결되었어요.",
+      "오늘은 익숙한 단어 카드를 차분하게 고르며 천천히 표현을 이어가는 모습이 보였어요.",
+      "활동 중간에는 잠시 쉬고 싶다는 표현을 사용한 뒤 다시 집중을 회복해 안정적인 흐름을 이어갔어요.",
     ],
   },
   {
-    id: "2026-05-09",
-    dateLabel: "5.9 토",
+    id: "2026-05-14",
+    dateLabel: "5.14 목",
     moodLabel: "편안",
     descriptionParagraphs: [
-      "아침 활동에서는 차분한 상태로 시작했고, 익숙한 단어 카드를 중심으로 안정적으로 표현을 이어갔어요.",
-      "낯선 상황에서는 잠시 멈춤이 있었지만, 반복 선택 이후 다시 표현 흐름을 회복하는 모습이 확인되었어요.",
+      "아침부터 표정이 안정적이었고, 음식과 장소 카드를 번갈아 고르며 익숙한 표현을 자연스럽게 사용했어요.",
+      "보호자의 말에 맞춰 시선을 옮기고 원하는 것을 선택하는 과정도 비교적 편안하게 이어졌어요.",
     ],
   },
   {
-    id: "2026-05-10",
-    dateLabel: "5.10 일",
+    id: "2026-05-15",
+    dateLabel: "5.15 금",
+    moodLabel: "기쁨",
+    descriptionParagraphs: [
+      "좋아하는 활동 카드를 보자마자 미소를 보이며 먼저 선택하려는 반응이 나타났어요.",
+      "특히 엄마와 놀이터 관련 표현을 반복해서 고르며 즐거운 감정을 여러 번 드러냈어요.",
+    ],
+  },
+  {
+    id: "2026-05-16",
+    dateLabel: "5.16 토",
     moodLabel: "신남",
     descriptionParagraphs: [
       "놀이 시작 직후부터 빠르게 단어를 선택하며 적극적인 반응을 보였고, 활동 관련 표현이 평소보다 자주 나왔어요.",
       "특히 함께 놀고 싶다는 표현이 여러 번 이어져 상호작용 의지가 높게 나타난 하루였어요.",
+    ],
+  },
+  {
+    id: "2026-05-17",
+    dateLabel: "5.17 일",
+    moodLabel: "편안",
+    descriptionParagraphs: [
+      "익숙한 가족 카드와 음식 카드를 중심으로 안정적으로 선택하며 차분한 흐름을 이어갔어요.",
+      "중간중간 멈춤은 있었지만, 반복 제시 후 다시 표현을 이어가며 편안한 상태를 유지했어요.",
+    ],
+  },
+  {
+    id: "2026-05-18",
+    dateLabel: "5.18 월",
+    moodLabel: "기쁨",
+    descriptionParagraphs: [
+      "오늘은 원하는 단어를 먼저 고르며 또렷하게 의사를 표현하려는 시도가 여러 번 관찰되었어요.",
+      "특히 물, 엄마, 쉬고 싶어요 같은 익숙한 표현을 자연스럽게 연결하며 만족스러운 반응을 보였어요.",
     ],
   },
 ];
@@ -177,9 +204,7 @@ const EmotionDiaryCalendarModal = ({
       overlayClassName="px-5"
       visible={visible}
     >
-      <Text className="text-center typo-kid_20_b text-black_10">
-        날짜 선택
-      </Text>
+      <Text className="text-center typo-kid_20_b text-black_10">날짜 선택</Text>
 
       <View className="mt-5 flex-row items-center justify-between">
         <Pressable
@@ -324,9 +349,15 @@ const MoodDiaryCard = ({
 };
 
 export default function ChildrenEmotionDiaryView() {
-  const [currentDiaryIndex, setCurrentDiaryIndex] = useState(0);
+  const [currentDiaryIndex, setCurrentDiaryIndex] = useState(
+    EMOTION_DIARY_ENTRIES.length - 1,
+  );
   const [displayedMonth, setDisplayedMonth] = useState(() =>
-    createMonthStartDate(getDiaryEntryDate(EMOTION_DIARY_ENTRIES[0].id)),
+    createMonthStartDate(
+      getDiaryEntryDate(
+        EMOTION_DIARY_ENTRIES[EMOTION_DIARY_ENTRIES.length - 1].id,
+      ),
+    ),
   );
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
   const currentDiary = EMOTION_DIARY_ENTRIES[currentDiaryIndex];

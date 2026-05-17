@@ -1,4 +1,5 @@
 import { useChildProfileQuery } from "@/features/child-profile";
+import { useOnboardingStore } from "@/features/onboarding";
 import ProfileImg from "@/shared/assets/images/ProfileImg.png";
 import type { ImageSourcePropType } from "react-native";
 import { Image, Pressable, Text, View } from "react-native";
@@ -58,22 +59,25 @@ function RoleToggleButton({
 
 export function ProfileRoleHeader({
   activeRole,
-  imageSource = ProfileImg,
-  name = "민준",
+  imageSource,
+  name,
   onChildrenPress,
   onParentsPress,
 }: ProfileRoleHeaderProps) {
   const { data } = useChildProfileQuery();
+  const { childName, profileImageUri } = useOnboardingStore();
   const activeClassName =
     activeRole === "children" ? "bg-yellow_3" : "bg-[#F3F0E8]";
-  const resolvedName = data?.name ?? name;
+  const resolvedName = ((name ?? childName) || data?.name) ?? "민준";
+  const resolvedImageSource =
+    imageSource ?? (profileImageUri ? { uri: profileImageUri } : ProfileImg);
 
   return (
     <View className="flex-row items-center justify-between">
       <View className="flex-row items-center">
         <View className="h-[42px] w-[42px] overflow-hidden rounded-full border border-black_4 bg-black_1">
           <Image
-            source={imageSource}
+            source={resolvedImageSource}
             style={{ height: "100%", width: "100%" }}
           />
         </View>
