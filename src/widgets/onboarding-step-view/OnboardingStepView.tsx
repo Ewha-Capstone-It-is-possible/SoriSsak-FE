@@ -1,14 +1,10 @@
+import { DEMO_ONBOARDING_DATA } from "@/shared/configs";
+import { BottomNavBar, Button } from "@/shared/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BottomNavBar, Button } from "@/shared/ui";
 import { OnboardingStepHeader } from "./OnboardingStepHeader";
 import {
   FirstStepContent,
@@ -19,12 +15,15 @@ import {
   FifthStepContent,
   type ProfileColorValue,
   type ProfilePhotoOption,
-  type VoiceSettingValue,
+  type VoiceAgeValue,
+  type VoiceGenderValue,
+  type VoiceSpeedValue,
 } from "./steps/FifthStepContent";
 import {
   FourthStepContent,
-  type FavoriteCategoryValue,
-  type RecommendedPhraseValue,
+  type FavoriteWordValue,
+  type FrequentPhraseValue,
+  type RecommendedWordValue,
 } from "./steps/FourthStepContent";
 import {
   SecondStepContent,
@@ -63,20 +62,26 @@ export function OnboardingStepView() {
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === ONBOARDING_STEPS.length - 1;
 
-  const [childName, setChildName] = useState("");
-  const [birthDate, setBirthDate] = useState("");
+  const [childName, setChildName] = useState(DEMO_ONBOARDING_DATA.child.name);
+  const [birthDate, setBirthDate] = useState(
+    DEMO_ONBOARDING_DATA.child.birthDate,
+  );
   const [selectedGender, setSelectedGender] = useState<GenderValue>("male");
   const [selectedSpeakingLevel, setSelectedSpeakingLevel] =
     useState<SpeakingLevelValue>("none");
 
-  const [parentModeCode, setParentModeCode] = useState("");
-  const [selectedImageMood, setSelectedImageMood] =
-    useState<ImageMoodValue>();
+  const [parentModeCode, setParentModeCode] = useState(
+    DEMO_ONBOARDING_DATA.onboarding.parentModeCode,
+  );
+  const [selectedImageMood, setSelectedImageMood] = useState<
+    ImageMoodValue | undefined
+  >(DEMO_ONBOARDING_DATA.onboarding.imageMood);
   const [selectedReportMethods, setSelectedReportMethods] = useState<
     ReportMethodValue[]
-  >(["app"]);
-  const [selectedSensitivity, setSelectedSensitivity] =
-    useState<SensitivityValue>();
+  >([...DEMO_ONBOARDING_DATA.onboarding.reportMethods]);
+  const [selectedSensitivities, setSelectedSensitivities] = useState<
+    SensitivityValue[]
+  >([...DEMO_ONBOARDING_DATA.onboarding.sensitivities]);
 
   const [selectedCognitiveAssessments, setSelectedCognitiveAssessments] =
     useState<CognitiveAssessmentValue[]>([]);
@@ -85,26 +90,37 @@ export function OnboardingStepView() {
   const [customFrequentPhrases, setCustomFrequentPhrases] = useState<string[]>(
     [],
   );
-  const [selectedFavoriteCategories, setSelectedFavoriteCategories] = useState<
-    FavoriteCategoryValue[]
-  >([]);
-  const [selectedRecommendedPhrases, setSelectedRecommendedPhrases] = useState<
-    RecommendedPhraseValue[]
-  >([]);
+  const [selectedFrequentPhrases, setSelectedFrequentPhrases] = useState<
+    FrequentPhraseValue[]
+  >([...DEMO_ONBOARDING_DATA.onboarding.frequentPhrases]);
+  const [selectedFavoriteWords, setSelectedFavoriteWords] = useState<
+    FavoriteWordValue[]
+  >([...DEMO_ONBOARDING_DATA.onboarding.favoriteWords]);
+  const [selectedRecommendedWords, setSelectedRecommendedWords] = useState<
+    RecommendedWordValue[]
+  >([...DEMO_ONBOARDING_DATA.onboarding.recommendedWords]);
 
-  const [selectedProfileColor, setSelectedProfileColor] =
-    useState<ProfileColorValue>();
-  const [selectedProfilePhotoOption, setSelectedProfilePhotoOption] =
-    useState<ProfilePhotoOption>();
-  const [selectedVoiceSettings, setSelectedVoiceSettings] = useState<
-    VoiceSettingValue[]
-  >([]);
+  const [selectedProfileColor, setSelectedProfileColor] = useState<
+    ProfileColorValue | undefined
+  >(DEMO_ONBOARDING_DATA.onboarding.profileColor);
+  const [selectedProfilePhotoOption, setSelectedProfilePhotoOption] = useState<
+    ProfilePhotoOption | undefined
+  >(DEMO_ONBOARDING_DATA.onboarding.profilePhotoOption);
+  const [selectedVoiceGender, setSelectedVoiceGender] = useState<
+    VoiceGenderValue | undefined
+  >(DEMO_ONBOARDING_DATA.onboarding.voiceGender);
+  const [selectedVoiceAge, setSelectedVoiceAge] = useState<
+    VoiceAgeValue | undefined
+  >(DEMO_ONBOARDING_DATA.onboarding.voiceAge);
+  const [selectedVoiceSpeed, setSelectedVoiceSpeed] = useState<
+    VoiceSpeedValue | undefined
+  >(DEMO_ONBOARDING_DATA.onboarding.voiceSpeed);
 
   const moveToStep = (nextStep: number) => {
     router.replace({
       pathname: "/onboarding/[step]",
       params: {
-        step: String(nextStep),
+        step: `${nextStep}`,
       },
     });
   };
@@ -136,8 +152,10 @@ export function OnboardingStepView() {
   };
 
   const handleToggleSensitivity = (nextValue: SensitivityValue) => {
-    setSelectedSensitivity((currentValue) =>
-      currentValue === nextValue ? undefined : nextValue,
+    setSelectedSensitivities((currentValues) =>
+      currentValues.includes(nextValue)
+        ? currentValues.filter((value) => value !== nextValue)
+        : [...currentValues, nextValue],
     );
   };
 
@@ -166,30 +184,40 @@ export function OnboardingStepView() {
     setFrequentPhraseInput("");
   };
 
-  const handleToggleFavoriteCategory = (nextValue: FavoriteCategoryValue) => {
-    setSelectedFavoriteCategories((currentValues) =>
+  const handleToggleFrequentPhrase = (nextValue: FrequentPhraseValue) => {
+    setSelectedFrequentPhrases((currentValues) =>
       currentValues.includes(nextValue)
         ? currentValues.filter((value) => value !== nextValue)
         : [...currentValues, nextValue],
     );
   };
 
-  const handleToggleRecommendedPhrase = (
-    nextValue: RecommendedPhraseValue,
-  ) => {
-    setSelectedRecommendedPhrases((currentValues) =>
+  const handleToggleFavoriteWord = (nextValue: FavoriteWordValue) => {
+    setSelectedFavoriteWords((currentValues) =>
       currentValues.includes(nextValue)
         ? currentValues.filter((value) => value !== nextValue)
         : [...currentValues, nextValue],
     );
   };
 
-  const handleToggleVoiceSetting = (nextValue: VoiceSettingValue) => {
-    setSelectedVoiceSettings((currentValues) =>
+  const handleToggleRecommendedWord = (nextValue: RecommendedWordValue) => {
+    setSelectedRecommendedWords((currentValues) =>
       currentValues.includes(nextValue)
         ? currentValues.filter((value) => value !== nextValue)
         : [...currentValues, nextValue],
     );
+  };
+
+  const handleSelectVoiceGender = (nextValue: VoiceGenderValue) => {
+    setSelectedVoiceGender(nextValue);
+  };
+
+  const handleSelectVoiceAge = (nextValue: VoiceAgeValue) => {
+    setSelectedVoiceAge(nextValue);
+  };
+
+  const handleSelectVoiceSpeed = (nextValue: VoiceSpeedValue) => {
+    setSelectedVoiceSpeed(nextValue);
   };
 
   const renderStepContent = () => {
@@ -207,6 +235,7 @@ export function OnboardingStepView() {
             selectedSpeakingLevel={selectedSpeakingLevel}
           />
         );
+
       case 2:
         return (
           <SecondStepContent
@@ -217,9 +246,10 @@ export function OnboardingStepView() {
             parentModeCode={parentModeCode}
             selectedImageMood={selectedImageMood}
             selectedReportMethods={selectedReportMethods}
-            selectedSensitivity={selectedSensitivity}
+            selectedSensitivities={selectedSensitivities}
           />
         );
+
       case 3:
         return (
           <ThirdStepContent
@@ -227,6 +257,7 @@ export function OnboardingStepView() {
             selectedCognitiveAssessments={selectedCognitiveAssessments}
           />
         );
+
       case 4:
         return (
           <FourthStepContent
@@ -234,23 +265,31 @@ export function OnboardingStepView() {
             frequentPhraseInput={frequentPhraseInput}
             onAddFrequentPhrase={handleAddFrequentPhrase}
             onChangeFrequentPhraseInput={setFrequentPhraseInput}
-            onToggleFavoriteCategory={handleToggleFavoriteCategory}
-            onToggleRecommendedPhrase={handleToggleRecommendedPhrase}
-            selectedFavoriteCategories={selectedFavoriteCategories}
-            selectedRecommendedPhrases={selectedRecommendedPhrases}
+            onToggleFavoriteWord={handleToggleFavoriteWord}
+            onToggleFrequentPhrase={handleToggleFrequentPhrase}
+            onToggleRecommendedWord={handleToggleRecommendedWord}
+            selectedFavoriteWords={selectedFavoriteWords}
+            selectedFrequentPhrases={selectedFrequentPhrases}
+            selectedRecommendedWords={selectedRecommendedWords}
           />
         );
+
       case 5:
         return (
           <FifthStepContent
             onSelectProfileColor={setSelectedProfileColor}
             onSelectProfilePhotoOption={setSelectedProfilePhotoOption}
-            onToggleVoiceSetting={handleToggleVoiceSetting}
+            onSelectVoiceAge={handleSelectVoiceAge}
+            onSelectVoiceGender={handleSelectVoiceGender}
+            onSelectVoiceSpeed={handleSelectVoiceSpeed}
             selectedProfileColor={selectedProfileColor}
             selectedProfilePhotoOption={selectedProfilePhotoOption}
-            selectedVoiceSettings={selectedVoiceSettings}
+            selectedVoiceAge={selectedVoiceAge}
+            selectedVoiceGender={selectedVoiceGender}
+            selectedVoiceSpeed={selectedVoiceSpeed}
           />
         );
+
       default:
         return null;
     }
@@ -273,13 +312,13 @@ export function OnboardingStepView() {
 
         <View className="flex-1">
           <ScrollView
+            alwaysBounceVertical
             className="flex-1"
             contentContainerStyle={{
               flexGrow: 1,
               paddingBottom: SCROLL_BOTTOM_PADDING,
               paddingHorizontal: 30,
             }}
-            alwaysBounceVertical
             keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
             overScrollMode="always"
@@ -294,15 +333,15 @@ export function OnboardingStepView() {
             ) : (
               <>
                 <Button
+                  containerClassName="flex-1"
                   label="이전"
                   onPress={handlePrevious}
                   variant="secondary"
-                  containerClassName="flex-1"
                 />
                 <Button
+                  containerClassName="flex-1"
                   label="다음"
                   onPress={handleNext}
-                  containerClassName="flex-1"
                 />
               </>
             )}

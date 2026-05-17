@@ -1,4 +1,3 @@
-import { Text, View } from "react-native";
 import BlackImage from "@/shared/assets/images/BlackImage.png";
 import CuteImage from "@/shared/assets/images/CuteImage.png";
 import RedImage from "@/shared/assets/images/RedImage.png";
@@ -8,6 +7,7 @@ import {
   ImageCheckButton,
   InputBox,
 } from "@/shared/ui";
+import { Text, View } from "react-native";
 import { FieldLabel } from "../components/FieldLabel";
 
 const REPORT_METHOD_OPTIONS = [
@@ -17,9 +17,9 @@ const REPORT_METHOD_OPTIONS = [
 ] as const;
 
 const IMAGE_MOOD_OPTIONS = [
-  { source: BlackImage, value: "black" },
-  { source: CuteImage, value: "cute" },
-  { source: RedImage, value: "red" },
+  { label: "차분한 그림", source: BlackImage, value: "black" },
+  { label: "밝고 귀여운 그림", source: CuteImage, value: "cute" },
+  { label: "강한 색감의 그림", source: RedImage, value: "red" },
 ] as const;
 
 const SENSITIVITY_OPTIONS = [
@@ -36,7 +36,7 @@ type SecondStepContentProps = {
   parentModeCode: string;
   selectedImageMood?: ImageMoodValue;
   selectedReportMethods: ReportMethodValue[];
-  selectedSensitivity?: SensitivityValue;
+  selectedSensitivities: SensitivityValue[];
   onChangeParentModeCode: (value: string) => void;
   onSelectImageMood: (value?: ImageMoodValue) => void;
   onToggleReportMethod: (value: ReportMethodValue) => void;
@@ -47,7 +47,7 @@ export function SecondStepContent({
   parentModeCode,
   selectedImageMood,
   selectedReportMethods,
-  selectedSensitivity,
+  selectedSensitivities,
   onChangeParentModeCode,
   onSelectImageMood,
   onToggleReportMethod,
@@ -106,35 +106,38 @@ export function SecondStepContent({
           <FieldLabel label="좋아하는 그림의 분위기" />
 
           <View className="mt-5 flex-row items-center gap-[10px]">
-            {IMAGE_MOOD_OPTIONS.map(({ source, value }) => (
-              <ImageCheckButton
-                borderRadius={20}
-                checked={selectedImageMood === value}
-                className="min-w-0 flex-1 w-auto"
-                contentBorderRadius={20}
-                contentInset={0}
-                imageResizeMode="cover"
-                imageSource={source}
-                indicatorSize={26}
-                key={value}
-                onCheckedChange={(checked) =>
-                  onSelectImageMood(checked ? value : undefined)
-                }
-                selectionOverlayColor="rgba(18, 18, 18, 0.18)"
-                style={{ flex: 1 }}
-              />
+            {IMAGE_MOOD_OPTIONS.map(({ label, source, value }) => (
+              <View className="min-w-0 flex-1" key={value}>
+                <ImageCheckButton
+                  borderRadius={20}
+                  checked={selectedImageMood === value}
+                  className="min-w-0 w-auto"
+                  contentBorderRadius={20}
+                  contentInset={0}
+                  imageResizeMode="cover"
+                  imageSource={source}
+                  indicatorSize={26}
+                  onCheckedChange={(checked) =>
+                    onSelectImageMood(checked ? value : undefined)
+                  }
+                  selectionOverlayColor="rgba(18, 18, 18, 0.18)"
+                />
+                <Text className="mt-3 text-center typo-caption_12_md text-black_7">
+                  {label}
+                </Text>
+              </View>
             ))}
           </View>
         </View>
 
         <View className="mt-10">
-          <FieldLabel label="이런 감각에 더 예민해요." />
+          <FieldLabel label="이런 감각에 더 예민해요. (복수 선택 가능)" />
 
           <View className="mt-5 flex-row items-center gap-3">
             {SENSITIVITY_OPTIONS.map(({ label, value }) => (
               <Button
                 containerClassName="min-w-0 flex-1"
-                isSelected={selectedSensitivity === value}
+                isSelected={selectedSensitivities.includes(value)}
                 key={value}
                 label={label}
                 onPress={() => onToggleSensitivity(value)}
