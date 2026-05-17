@@ -1,5 +1,5 @@
-import { DEMO_ONBOARDING_DATA } from "@/shared/configs";
 import { useChildProfileQuery } from "@/features/child-profile";
+import { useOnboardingStore } from "@/features/onboarding";
 import ProfileImg from "@/shared/assets/images/ProfileImg.png";
 import type { ImageSourcePropType } from "react-native";
 import { Image, Pressable, Text, View } from "react-native";
@@ -65,9 +65,10 @@ export function ProfileRoleHeader({
   onParentsPress,
 }: ProfileRoleHeaderProps) {
   const { data } = useChildProfileQuery();
+  const { childName } = useOnboardingStore();
   const activeClassName =
     activeRole === "children" ? "bg-yellow_3" : "bg-[#F3F0E8]";
-  const resolvedName = name ?? data?.name ?? DEMO_ONBOARDING_DATA.child.name;
+  const resolvedName = ((name ?? childName) || data?.name) ?? "민준";
 
   return (
     <View className="flex-row items-center justify-between">
