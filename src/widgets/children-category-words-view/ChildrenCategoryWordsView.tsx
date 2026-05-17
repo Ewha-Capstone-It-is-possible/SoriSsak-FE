@@ -5,12 +5,9 @@ import {
   useWordCardFavoriteStore,
   useWordCardsQuery,
   toggleWordCardFavorite,
+  useChildrenWordCardActions,
 } from "@/features/word-card";
-import {
-  addChildrenSelectedWord,
-  useChildrenSelectedWordsStore,
-} from "@/features/word-card/model/childrenSelectedWordsStore";
-import { buildChildrenWordRecommendations } from "@/features/word-card/model/childrenWordRecommendations";
+import { useChildrenSelectedWordsStore } from "@/features/word-card/model/childrenSelectedWordsStore";
 import { resolveChildrenCategoryCardClassName } from "@/features/word-card/model/childrenCategoryVisuals";
 import {
   type ParentsWordIconKey,
@@ -174,22 +171,29 @@ export function ChildrenCategoryWordsView({
     favoriteByKey,
     words: data?.words ?? [],
   });
-  const selectedWords = selectedWordKeys
-    .map((selectedWordKey) =>
-      words.find((word) => word.key === selectedWordKey),
-    )
-    .filter((word): word is ReadableWordCard => Boolean(word));
   const category = categories.find((item) => item.id === categoryId);
-  const categoryWords = words.filter((word) => word.categoryId === categoryId);
-  const categoryWordRows = chunkItems(categoryWords, 3);
-  const recommendedWords = buildChildrenWordRecommendations({
-    selectedWordKeys,
-    words,
-  });
-  const recommendedWordRows = chunkItems(recommendedWords, 3);
   const pageLabel = category?.label ?? "카테고리";
   const resolvedCategoryId = category?.id ?? "object";
   const hasValidCategory = Boolean(category);
+  const {
+    handleSelectWord,
+    hasRecommendationError,
+    isRecommendationPending,
+    recommendedWords,
+    retryRecommendations,
+    selectedWords,
+  } = useChildrenWordCardActions({
+    context: {
+      categoryId: resolvedCategoryId,
+      categoryLabel: category?.label,
+      screen: "children-category-words",
+    },
+    selectedWordKeys,
+    words,
+  });
+  const categoryWords = words.filter((word) => word.categoryId === categoryId);
+  const categoryWordRows = chunkItems(categoryWords, 3);
+  const recommendedWordRows = chunkItems(recommendedWords, 3);
 
   const handlePressBack = () => {
     if (router.canGoBack()) {
@@ -202,10 +206,6 @@ export function ChildrenCategoryWordsView({
 
   const handleToggleFavorite = (word: ReadableWordCard) => {
     toggleWordCardFavorite(word);
-  };
-
-  const handleSelectWord = (word: ReadableWordCard) => {
-    addChildrenSelectedWord(word.key);
   };
 
   const handleRetryLoadWordCards = () => {
@@ -307,7 +307,24 @@ export function ChildrenCategoryWordsView({
 
                 <View className="mt-8">
                   <Text className="typo-kid_20_b text-black_10">추천 단어</Text>
-                  {recommendedWordRows.length > 0 ? (
+                  {isRecommendationPending ? (
+                    <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
+                      <Text className="text-center typo-caption_14_md text-black_7">
+                        추천 단어를 불러오는 중이에요.
+                      </Text>
+                    </View>
+                  ) : null}
+                  {!isRecommendationPending && hasRecommendationError ? (
+                    <ChildrenStateCard
+                      title="추천 단어를 불러오지 못했어요"
+                      description="잠시 후 다시 시도해주세요."
+                      actionLabel="다시 시도"
+                      onActionPress={retryRecommendations}
+                    />
+                  ) : null}
+                  {!isRecommendationPending &&
+                  !hasRecommendationError &&
+                  recommendedWordRows.length > 0 ? (
                     <View className="mt-5 gap-3">
                       {recommendedWordRows.map((row, rowIndex) => (
                         <View
@@ -339,7 +356,10 @@ export function ChildrenCategoryWordsView({
                         </View>
                       ))}
                     </View>
-                  ) : (
+                  ) : null}
+                  {!isRecommendationPending &&
+                  !hasRecommendationError &&
+                  recommendedWordRows.length === 0 ? (
                     <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
                       <Text className="text-center typo-caption_14_md text-black_7">
                         {selectedWords.length > 0
@@ -347,7 +367,7 @@ export function ChildrenCategoryWordsView({
                           : "단어를 고르면 여기에 추천 단어가 보여요."}
                       </Text>
                     </View>
-                  )}
+                  ) : null}
                 </View>
               </>
             ) : null}
