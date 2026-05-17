@@ -22,9 +22,31 @@ export const useWordCardsQuery = ({
 }: UseWordCardsQueryProps = {}) => {
   return useQuery({
     enabled: enabled && hasValidBabyId(babyId),
-    queryFn: () => fetchWordCards(babyId),
+    queryFn: async () => {
+      const wordCards = await fetchWordCards(babyId);
+
+      console.log("raw word cards response", wordCards);
+      console.log(
+        "raw word cards category snapshot",
+        wordCards.map((wordCard) => ({
+          baby_card_id: wordCard.baby_card_id,
+          card_id: wordCard.card_id,
+          category: wordCard.category,
+          text: wordCard.text,
+        })),
+      );
+
+      return wordCards;
+    },
     queryKey: getWordCardsQueryKey(babyId),
     retry: false,
-    select: createWordCardsReadModel,
+    select: (wordCards) => {
+      const readModel = createWordCardsReadModel(wordCards);
+
+      console.log("word cards read model", readModel);
+      console.log("word cards categories", readModel.categories);
+
+      return readModel;
+    },
   });
 };
