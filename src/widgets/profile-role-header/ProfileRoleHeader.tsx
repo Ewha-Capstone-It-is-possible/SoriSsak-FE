@@ -59,23 +59,25 @@ function RoleToggleButton({
 
 export function ProfileRoleHeader({
   activeRole,
-  imageSource = ProfileImg,
+  imageSource,
   name,
   onChildrenPress,
   onParentsPress,
 }: ProfileRoleHeaderProps) {
   const { data } = useChildProfileQuery();
-  const { childName } = useOnboardingStore();
+  const { childName, profileImageUri } = useOnboardingStore();
   const activeClassName =
     activeRole === "children" ? "bg-yellow_3" : "bg-[#F3F0E8]";
   const resolvedName = ((name ?? childName) || data?.name) ?? "민준";
+  const resolvedImageSource =
+    imageSource ?? (profileImageUri ? { uri: profileImageUri } : ProfileImg);
 
   return (
     <View className="flex-row items-center justify-between">
       <View className="flex-row items-center">
         <View className="h-[42px] w-[42px] overflow-hidden rounded-full border border-black_4 bg-black_1">
           <Image
-            source={imageSource}
+            source={resolvedImageSource}
             style={{ height: "100%", width: "100%" }}
           />
         </View>

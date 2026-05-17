@@ -9,16 +9,21 @@ type ChildrenProfileHeroProps = {
 };
 
 export default function ChildrenProfileHero({
-  imageSource = ProfileImg,
+  imageSource,
   name,
 }: ChildrenProfileHeroProps) {
-  const { childName } = useOnboardingStore();
+  const { childName, profileImageUri } = useOnboardingStore();
   const resolvedName = (name ?? childName) || "민준";
+  const resolvedImageSource =
+    imageSource ?? (profileImageUri ? { uri: profileImageUri } : ProfileImg);
 
   return (
     <View className="items-center">
       <View className="h-[130px] w-[130px] overflow-hidden rounded-full bg-black_1">
-        <Image source={imageSource} style={{ height: "100%", width: "100%" }} />
+        <Image
+          source={resolvedImageSource}
+          style={{ height: "100%", width: "100%" }}
+        />
       </View>
       <Text className="mt-6 typo-kid_23_b text-black_10">{resolvedName}</Text>
     </View>

@@ -96,14 +96,17 @@ function SettingListItem({
 }
 
 function ParentProfileCard() {
-  const { childName } = useOnboardingStore();
+  const { childName, profileImageUri } = useOnboardingStore();
+  const resolvedImageSource = profileImageUri
+    ? { uri: profileImageUri }
+    : ProfileImg;
 
   return (
     <View className="rounded-[15px] border border-[#06D66A] bg-black_1 px-5 py-[20px]">
       <View className="flex-row items-center">
         <View className="h-[46px] w-[46px] overflow-hidden rounded-full">
           <Image
-            source={ProfileImg}
+            source={resolvedImageSource}
             style={{ height: "100%", width: "100%" }}
           />
         </View>
