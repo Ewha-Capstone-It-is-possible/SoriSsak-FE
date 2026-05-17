@@ -7,3 +7,8 @@ export {
   type WordCardsReadModel,
 } from "./wordCardReadModel";
 export { getWordCardsQueryKey, useWordCardsQuery } from "./useWordCardsQuery";
+export {
+  applyWordCardFavoriteState,
+  toggleWordCardFavorite,
+  useWordCardFavoriteStore,
+} from "./wordCardFavoriteStore";

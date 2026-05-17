@@ -1,25 +1,25 @@
-import type { ParentsManagedWord } from "./parentsWordStore";
+import type { ReadableWordCard } from "./wordCardReadModel";
 
 const DEFAULT_RECOMMENDATION_LIMIT = 5;
 
 const CURATED_CHILD_WORD_RECOMMENDATIONS: Record<string, string[]> = {
-  "뽀로로": ["보다", "텔레비전", "만화영화", "리모컨", "크롱"],
-  "보다": ["텔레비전", "만화영화", "리모컨", "책", "크롱"],
-  "텔레비전": ["보다", "뽀로로", "만화영화", "리모컨", "크롱"],
-  "만화영화": ["보다", "뽀로로", "텔레비전", "리모컨", "크롱"],
-  "크롱": ["뽀로로", "보다", "텔레비전", "만화영화", "리모컨"],
-  "피크닉": ["마시다", "주스", "도시락", "돗자리", "물"],
-  "마시다": ["물", "주스", "우유", "컵", "피크닉"],
-  "주스": ["마시다", "피크닉", "물", "우유", "컵"],
-  "도시락": ["피크닉", "마시다", "주스", "물", "돗자리"],
-  "돗자리": ["피크닉", "도시락", "주스", "물", "마시다"],
+  뽀로로: ["보다", "텔레비전", "만화영화", "리모컨", "크롱"],
+  보다: ["텔레비전", "만화영화", "리모컨", "책", "크롱"],
+  텔레비전: ["보다", "뽀로로", "만화영화", "리모컨", "크롱"],
+  만화영화: ["보다", "뽀로로", "텔레비전", "리모컨", "크롱"],
+  크롱: ["뽀로로", "보다", "텔레비전", "만화영화", "리모컨"],
+  피크닉: ["마시다", "주스", "도시락", "돗자리", "물"],
+  마시다: ["물", "주스", "우유", "컵", "피크닉"],
+  주스: ["마시다", "피크닉", "물", "우유", "컵"],
+  도시락: ["피크닉", "마시다", "주스", "물", "돗자리"],
+  돗자리: ["피크닉", "도시락", "주스", "물", "마시다"],
 };
 
 function normalizeWordText(value: string) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-function dedupeWords(words: ParentsManagedWord[]) {
+function dedupeWords(words: ReadableWordCard[]) {
   const seenTexts = new Set<string>();
 
   return words.filter((word) => {
@@ -39,7 +39,7 @@ export function buildChildrenWordRecommendations({
   selectedWordKeys,
   limit = DEFAULT_RECOMMENDATION_LIMIT,
 }: {
-  words: ParentsManagedWord[];
+  words: ReadableWordCard[];
   selectedWordKeys: string[];
   limit?: number;
 }) {
@@ -51,7 +51,7 @@ export function buildChildrenWordRecommendations({
   const lastSelectedWord = [...selectedWordKeys]
     .reverse()
     .map((key) => wordByKey.get(key))
-    .find((word): word is ParentsManagedWord => Boolean(word));
+    .find((word): word is ReadableWordCard => Boolean(word));
 
   if (!lastSelectedWord) {
     return [];
@@ -69,7 +69,7 @@ export function buildChildrenWordRecommendations({
   const curatedWords =
     CURATED_CHILD_WORD_RECOMMENDATIONS[normalizeWordText(lastSelectedWord.text)]
       ?.map((text) => wordByText.get(normalizeWordText(text)))
-      .filter((word): word is ParentsManagedWord => Boolean(word))
+      .filter((word): word is ReadableWordCard => Boolean(word))
       .filter(
         (word) => !normalizedSelectedTexts.has(normalizeWordText(word.text)),
       ) ?? [];
