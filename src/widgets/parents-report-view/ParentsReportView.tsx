@@ -484,6 +484,7 @@ export function ParentsReportView({
             router.replace("/parents/statistics");
           }}
           showLeftArrow={showBackButton}
+          style={{ backgroundColor: "#FFFFFF" }}
         />
 
         <ScrollView
