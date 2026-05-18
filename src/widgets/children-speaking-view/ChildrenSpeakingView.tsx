@@ -308,40 +308,38 @@ export function ChildrenSpeakingView() {
 
     speechRequestIdRef.current += 1;
     const requestId = speechRequestIdRef.current;
-    const speakQueue = selectedWords.map((word) => word.text);
-    const sentenceText = speakQueue.join(" ");
+    const sentenceText = selectedWords.map((word) => word.text).join(" ");
 
     await Speech.stop();
     setIsSpeaking(true);
 
-    speakQueue.forEach((text, index) => {
-      Speech.speak(text, {
-        language: "ko-KR",
-        onDone:
-          index === speakQueue.length - 1
-            ? () => {
-                if (speechRequestIdRef.current === requestId) {
-                  setIsSpeaking(false);
-                  void handleSaveExpression({
-                    requestId,
-                    sentenceText,
-                  });
-                }
-              }
-            : undefined,
-        onError: () => {
-          if (speechRequestIdRef.current === requestId) {
-            setIsSpeaking(false);
-          }
-        },
-        onStopped: () => {
-          if (speechRequestIdRef.current === requestId) {
-            setIsSpeaking(false);
-          }
-        },
-        pitch: 1,
-        rate: 0.9,
-      });
+    Speech.speak(sentenceText, {
+      language: "ko-KR",
+      onDone: () => {
+        if (speechRequestIdRef.current === requestId) {
+          setIsSpeaking(false);
+          void handleSaveExpression({
+            requestId,
+            sentenceText,
+          });
+        }
+      },
+      onError: () => {
+        if (speechRequestIdRef.current === requestId) {
+          setIsSpeaking(false);
+          Alert.alert(
+            "음성 재생에 실패했어요.",
+            "기기 음량과 TTS 설정을 확인해주세요.",
+          );
+        }
+      },
+      onStopped: () => {
+        if (speechRequestIdRef.current === requestId) {
+          setIsSpeaking(false);
+        }
+      },
+      pitch: 1,
+      rate: 0.9,
     });
   };
 
