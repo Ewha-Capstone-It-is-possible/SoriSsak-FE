@@ -1,6 +1,9 @@
 import { useOnboardingStore } from "@/features/onboarding";
 import { StarFillIcon, StarIcon, TalkIcon } from "@/shared/assets/icons";
-import { useExpressionSave } from "@/features/expression-creation";
+import {
+  useExpressionGenerate,
+  useExpressionSave,
+} from "@/features/expression-creation";
 import {
   applyWordCardFavoriteState,
   type ReadableWordCard,
@@ -19,6 +22,7 @@ import {
   renderParentsWordIcon,
 } from "@/features/word-card/model/parentsWordVisuals";
 import { BottomNavBar, Button, InputModal } from "@/shared/ui";
+import { Image } from "expo-image";
 import * as Speech from "expo-speech";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -219,10 +223,14 @@ export function ChildrenSpeakingView() {
   const [lastSavedSentenceText, setLastSavedSentenceText] = useState<
     string | null
   >(null);
+  const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(
+    null,
+  );
   const speechRequestIdRef = useRef(0);
   const favoriteWords = words.filter((word) => word.is_favorite);
   const { hasSaveExpressionError, isSaveExpressionPending, saveExpression } =
     useExpressionSave();
+  const { generate, isGeneratePending } = useExpressionGenerate();
   const {
     handleRemoveSelectedWord,
     handleSelectWord,
@@ -242,7 +250,10 @@ export function ChildrenSpeakingView() {
   const recommendedWordRows = chunkItems(recommendedWords, 3);
   const hasWordCards = words.length > 0;
   const isSpeakDisabled =
-    selectedWords.length === 0 || isSaveExpressionPending || isSpeaking;
+    selectedWords.length === 0 ||
+    isSaveExpressionPending ||
+    isGeneratePending ||
+    isSpeaking;
 
   const handleOpenParentModeModal = () => {
     setIsParentModeModalVisible(true);
@@ -301,27 +312,28 @@ export function ChildrenSpeakingView() {
     setLastSavedSentenceText(savedExpression.sentence_text);
   };
 
-  const handleSpeakSelectedWords = async () => {
-    if (selectedWords.length === 0) {
-      return;
-    }
-
-    speechRequestIdRef.current += 1;
-    const requestId = speechRequestIdRef.current;
-    const sentenceText = selectedWords.map((word) => word.text).join(" ");
-
-    await Speech.stop();
-    setIsSpeaking(true);
-
+  const speakSentence = ({
+    requestId,
+    sentenceText,
+    alreadySaved,
+  }: {
+    requestId: number;
+    sentenceText: string;
+    alreadySaved: boolean;
+  }) => {
     Speech.speak(sentenceText, {
       language: "ko-KR",
       onDone: () => {
-        if (speechRequestIdRef.current === requestId) {
-          setIsSpeaking(false);
-          void handleSaveExpression({
-            requestId,
-            sentenceText,
-          });
+        if (speechRequestIdRef.current !== requestId) {
+          return;
+        }
+        setIsSpeaking(false);
+        if (alreadySaved) {
+          // /expressions/generate 가 서버에서 이미 저장함
+          clearChildrenSelectedWords();
+          setLastSavedSentenceText(sentenceText);
+        } else {
+          void handleSaveExpression({ requestId, sentenceText });
         }
       },
       onError: () => {
@@ -343,6 +355,46 @@ export function ChildrenSpeakingView() {
     });
   };
 
+  const handleSpeakSelectedWords = async () => {
+    if (selectedWords.length === 0) {
+      return;
+    }
+
+    speechRequestIdRef.current += 1;
+    const requestId = speechRequestIdRef.current;
+    const fallbackSentence = selectedWords.map((word) => word.text).join(" ");
+
+    await Speech.stop();
+    setIsSpeaking(true);
+    setGeneratedImageUrl(null);
+
+    // 멀티모달 생성: AI 가 문장 보정(GPT) + 이미지(SD) + 음성(Clova) 를 만들고
+    // 서버가 sentence_master 에 저장까지 수행한다. 키가 없으면 graceful stub.
+    const generated = await generate({
+      words: selectedWords.map((word) => ({
+        text: word.text,
+        pos: word.part_of_speech,
+        baby_card_id: word.baby_card_id,
+        card_id: word.card_id,
+      })),
+    });
+
+    if (speechRequestIdRef.current !== requestId) {
+      return;
+    }
+
+    if (generated?.image?.image_url) {
+      setGeneratedImageUrl(generated.image.image_url);
+    }
+
+    const sentenceText = generated?.sentence?.trim() || fallbackSentence;
+    speakSentence({
+      requestId,
+      sentenceText,
+      alreadySaved: Boolean(generated?.saved),
+    });
+  };
+
   useEffect(() => {
     if (selectedWords.length > 0) {
       setLastSavedSentenceText(null);
@@ -351,6 +403,7 @@ export function ChildrenSpeakingView() {
 
     speechRequestIdRef.current += 1;
     setIsSpeaking(false);
+    setGeneratedImageUrl(null);
     void Speech.stop();
   }, [selectedWords.length]);
 
@@ -417,10 +470,26 @@ export function ChildrenSpeakingView() {
                   아래 단어를 누르면 여기에 차례대로 담겨요.
                 </Text>
               )}
-              {isSaveExpressionPending ? (
+              {isGeneratePending ? (
+                <Text className="mt-3 typo-caption_14_md text-black_7">
+                  AI가 문장과 그림을 만들고 있어요.
+                </Text>
+              ) : null}
+              {!isGeneratePending && isSaveExpressionPending ? (
                 <Text className="mt-3 typo-caption_14_md text-black_7">
                   문장을 저장하고 있어요.
                 </Text>
+              ) : null}
+              {generatedImageUrl ? (
+                <View className="mt-4 overflow-hidden rounded-[18px] border border-yellow_3">
+                  <Image
+                    accessibilityLabel="생성된 그림"
+                    contentFit="contain"
+                    source={{ uri: generatedImageUrl }}
+                    style={{ width: "100%", height: 200 }}
+                    transition={200}
+                  />
+                </View>
               ) : null}
               {!isSaveExpressionPending && lastSavedSentenceText ? (
                 <Text className="mt-3 typo-caption_14_md text-black_7">
