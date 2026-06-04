@@ -15,3 +15,9 @@ export type {
   WordCardKind,
   WordCardsResponse,
 } from "./wordCardApi";
+export { fetchSuggestedWords } from "./suggestWordsApi";
+export type {
+  SuggestedWord,
+  SuggestWordsRequest,
+  SuggestWordsResult,
+} from "./suggestWordsApi";

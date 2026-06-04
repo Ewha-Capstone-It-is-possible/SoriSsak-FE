@@ -1,4 +1,8 @@
 import {
+  fetchSuggestedWords,
+  type SuggestedWord,
+} from "@/features/word-card/api";
+import {
   addParentsManagedWord,
   useParentsWordStore,
 } from "@/features/word-card/model/parentsWordStore";
@@ -6,6 +10,7 @@ import {
   buildMockWordInputPreview,
   type MockWordPreviewItem,
 } from "@/features/word-card/model/wordInputPreview";
+import { TEST_BABY_ID } from "@/shared/configs";
 import {
   PARENTS_WORD_ICON_KEY,
   renderParentsCategoryIcon,
@@ -81,28 +86,36 @@ function WordSection({
   label,
   words,
   onWordPress,
+  hint,
 }: {
   label: string;
   onWordPress: (word: WordChipItem) => void;
   words: WordChipItem[];
+  hint?: string;
 }) {
   return (
     <View className="w-full items-center">
       <SectionLabel label={label} />
 
       <View className="mt-[15px] min-h-[96px] w-full rounded-[20px] border border-black_4 bg-black_1 px-5 py-5">
-        <View className="flex-row flex-wrap gap-[10px]">
-          {words.map((word) => (
-            <WordChip
-              icon={word.icon}
-              key={word.key}
-              text={word.text}
-              onPress={() => {
-                onWordPress(word);
-              }}
-            />
-          ))}
-        </View>
+        {words.length === 0 && hint ? (
+          <Text className="text-center typo-caption_14_md text-black_6">
+            {hint}
+          </Text>
+        ) : (
+          <View className="flex-row flex-wrap gap-[10px]">
+            {words.map((word) => (
+              <WordChip
+                icon={word.icon}
+                key={word.key}
+                text={word.text}
+                onPress={() => {
+                  onWordPress(word);
+                }}
+              />
+            ))}
+          </View>
+        )}
       </View>
     </View>
   );
@@ -119,6 +132,8 @@ export function ParentsAddWordView() {
 
   const [wordInput, setWordInput] = useState("");
   const [previewInput, setPreviewInput] = useState("");
+  const [suggestedWords, setSuggestedWords] = useState<SuggestedWord[]>([]);
+  const [isSuggestPending, setIsSuggestPending] = useState(false);
   const [customCategory, setCustomCategory] = useState("");
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [selectedPreviewWord, setSelectedPreviewWord] =
@@ -128,8 +143,7 @@ export function ParentsAddWordView() {
   const isWordSubmitDisabled = !wordInput.trim();
   const defaultSelectedCategoryIds = parseSelectedCategoryIds(resolvedCategoryIds);
   const savedWordTexts = new Set(words.map((word) => normalizeWordText(word.text)));
-  const { pickableWords, recommendedWords } =
-    buildMockWordInputPreview(previewInput);
+  const { pickableWords } = buildMockWordInputPreview(previewInput);
   const pickableWordItems: WordChipItem[] = pickableWords.map((word) => ({
     icon: renderParentsWordIcon(word.iconKey, 22),
     iconKey: word.iconKey,
@@ -137,13 +151,14 @@ export function ParentsAddWordView() {
     partOfSpeech: word.partOfSpeech,
     text: word.text,
   }));
-  const recommendedWordItems: WordChipItem[] = recommendedWords
+  // 추가 추천 단어: AI(GPT)가 만든 'DB 에 없는' 관련 단어 (백엔드 /cards/suggest)
+  const recommendedWordItems: WordChipItem[] = suggestedWords
     .filter((word) => !savedWordTexts.has(normalizeWordText(word.text)))
     .map((word) => ({
-      icon: renderParentsWordIcon(word.iconKey, 22),
-      iconKey: word.iconKey,
-      key: word.key,
-      partOfSpeech: word.partOfSpeech,
+      icon: renderParentsWordIcon(PARENTS_WORD_ICON_KEY.PENCIL, 22),
+      iconKey: PARENTS_WORD_ICON_KEY.PENCIL,
+      key: `suggest-${word.text}`,
+      partOfSpeech: word.pos,
       text: word.text,
     }));
 
@@ -151,12 +166,26 @@ export function ParentsAddWordView() {
     setSelectedCategoryIds(defaultSelectedCategoryIds);
   }, [resolvedCategoryIds]);
 
-  const handleGeneratePreview = () => {
-    if (!wordInput.trim()) {
+  const handleGeneratePreview = async () => {
+    const trimmedInput = wordInput.trim().replace(/\s+/g, " ");
+    if (!trimmedInput) {
       return;
     }
 
-    setPreviewInput(wordInput.trim().replace(/\s+/g, " "));
+    setPreviewInput(trimmedInput);
+    setIsSuggestPending(true);
+
+    try {
+      const result = await fetchSuggestedWords({
+        baby_id: TEST_BABY_ID,
+        text: trimmedInput,
+      });
+      setSuggestedWords(result.suggestions);
+    } catch {
+      setSuggestedWords([]);
+    } finally {
+      setIsSuggestPending(false);
+    }
   };
 
   const handlePressBack = () => {
@@ -276,6 +305,13 @@ export function ParentsAddWordView() {
           label="추가 추천 단어"
           onWordPress={handleWordChipPress}
           words={recommendedWordItems}
+          hint={
+            isSuggestPending
+              ? "관련 단어를 불러오는 중이에요."
+              : previewInput
+                ? "추천할 관련 단어가 없어요."
+                : "단어나 문장을 입력하면 관련 단어를 추천해드려요."
+          }
         />
       </View>
 

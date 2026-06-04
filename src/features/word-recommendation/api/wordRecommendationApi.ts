@@ -4,6 +4,7 @@ import { apiClient, type ApiSuccessResponse, unwrapApiResponse } from "@/shared/
 export type WordRecommendationRequest = {
   baby_id: number;
   selected_baby_card_id?: number | null;
+  selected_card_id?: number | null;
 };
 
 export type RecommendedWord = {

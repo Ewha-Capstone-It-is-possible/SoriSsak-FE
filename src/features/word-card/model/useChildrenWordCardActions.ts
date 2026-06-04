@@ -75,6 +75,7 @@ async function requestRecommendations({
     const recommendationResult = await fetchWordRecommendations({
       baby_id: TEST_BABY_ID,
       selected_baby_card_id: word.baby_card_id ?? null,
+      selected_card_id: word.card_id ?? null,
     });
 
     if (requestIdRef.current !== requestId) {
