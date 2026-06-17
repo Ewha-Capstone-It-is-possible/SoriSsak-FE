@@ -6,6 +6,20 @@
 
 ---
 
+## 목차
+
+1. [프로젝트 시작하기](#1-프로젝트-시작하기)
+2. [프로젝트 설명](#2-프로젝트-설명)
+3. [Source code 설명](#3-source-code-설명)
+4. [How to build (개발 환경 구축)](#4-how-to-build-개발-환경-구축)
+5. [How to install (의존성 설치 및 실행)](#5-how-to-install-의존성-설치-및-실행)
+6. [How to test](#6-how-to-test)
+7. [Sample data 설명](#7-sample-data-설명)
+8. [Database 및 사용 데이터 설명](#8-database-및-사용-데이터-설명)
+9. [사용한 오픈소스 설명](#9-사용한-오픈소스-설명)
+
+---
+
 ## 1. 프로젝트 시작하기
 
 ```bash
@@ -23,20 +37,6 @@ pnpm start
 
 # 4. QR 코드를 Expo Go 앱으로 스캔 → 실기기 실행
 ```
-
----
-
-## 목차
-
-1. [프로젝트 시작하기](#1-프로젝트-시작하기)
-2. [프로젝트 설명](#2-프로젝트-설명)
-3. [Source code 설명](#3-source-code-설명)
-4. [How to build (개발 환경 구축)](#4-how-to-build-개발-환경-구축)
-5. [How to install (의존성 설치 및 실행)](#5-how-to-install-의존성-설치-및-실행)
-6. [How to test](#6-how-to-test)
-7. [Sample data 설명](#7-sample-data-설명)
-8. [Database 및 사용 데이터 설명](#8-database-및-사용-데이터-설명)
-9. [사용한 오픈소스 설명](#9-사용한-오픈소스-설명)
 
 ---
 
