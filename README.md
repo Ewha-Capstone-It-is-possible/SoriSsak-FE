@@ -6,10 +6,30 @@
 
 ---
 
+## 1. 프로젝트 시작하기
+
+```bash
+# 1. Clone
+git clone https://github.com/Ewha-Capstone-It-is-possible/SoriSsak-FE.git
+cd SoriSsak-FE
+
+# 2. 환경 변수
+echo "EXPO_PUBLIC_API_BASE_URL=http://3.26.181.63:8000/api/v1" > .env
+
+# 3. 설치 & 실행
+corepack enable && corepack prepare pnpm@10.20.0 --activate
+pnpm install
+pnpm start
+
+# 4. QR 코드를 Expo Go 앱으로 스캔 → 실기기 실행
+```
+
+---
+
 ## 목차
 
-1. [프로젝트 설명](#1-프로젝트-설명)
-2. [Repository 구성](#2-repository-구성)
+1. [프로젝트 시작하기](#1-프로젝트-시작하기)
+2. [프로젝트 설명](#2-프로젝트-설명)
 3. [Source code 설명](#3-source-code-설명)
 4. [How to build (개발 환경 구축)](#4-how-to-build-개발-환경-구축)
 5. [How to install (의존성 설치 및 실행)](#5-how-to-install-의존성-설치-및-실행)
@@ -20,24 +40,15 @@
 
 ---
 
-## 1. 프로젝트 설명
+## 2. 프로젝트 설명
 
-### 1.1 과제 개요
+### 2.1 과제 개요
 
 - **과제명**: 무발화 자폐 아동의 의사표현 어려움 해소를 위한 AI 기반 개인맞춤형 의사소통 어플리케이션
 - **팀명**: 36팀 _이게되네_ (이화여자대학교 캡스톤디자인)
 - **서비스명**: 소리싹 (SoriSsak)
 
-### 1.2 해결하고자 하는 문제
-
-자폐 스펙트럼 장애 아동 중 약 25~35%가 언어로 의사를 표현하기 어려운 **무발화(minimally verbal)** 상태에 놓여 있습니다. 기존 PECS(그림 카드) 및 AAC 앱은 다음과 같은 한계를 가집니다.
-
-- 아동 개인차(언어 수준·선호 단어) 반영 부족
-- 정적인 콘텐츠로 인한 흥미·동기 부족
-- 카드 제작·휴대 등 물리적 제약
-- 사용 기록이 축적·분석되지 않아 발달 추이를 객관적으로 파악하기 어려움
-
-### 1.3 핵심 기능
+### 2.2 핵심 기능
 
 | 기능 | 설명 |
 | --- | --- |
@@ -48,7 +59,7 @@
 | 리포트 PDF 공유 | 보호자가 교사·치료사에게 PDF로 발달 리포트 공유 |
 | 보상 시스템(게이미피케이션) | 캐릭터·배지·애니메이션으로 자발적 참여 유도 |
 
-### 1.4 기술 스택
+### 2.3 기술 스택
 
 - **Framework**: React Native 0.81.5 + Expo SDK 54 + Expo Router v6 (typed routes)
 - **Language**: TypeScript 5.9
@@ -56,20 +67,6 @@
 - **State / Data**: TanStack React Query 5, Axios
 - **Tooling**: pnpm 10.20.0, ESLint 9, Prettier 3
 - **Native 기능**: expo-speech(TTS), expo-image-picker, expo-print, expo-sharing, expo-file-system 등
-
----
-
-## 2. Repository 구성
-
-소리싹 프로젝트는 다음 **3개의 GitHub Repository**로 구성되어 있습니다. 본 레포는 그중 **Frontend** 입니다.
-
-| Repository | 역할 | URL |
-| --- | --- | --- |
-| **SoriSsak-FE** _(현재 레포)_ | React Native(Expo) 기반 모바일 앱 클라이언트 | https://github.com/Ewha-Capstone-It-is-possible/SoriSsak-FE |
-| **SoriSsack-Back** | FastAPI 기반 백엔드 서버, DB 및 AI 모듈 연동 | https://github.com/Ewha-Capstone-It-is-possible/SoriSsack-Back |
-| **Docs** | 기획서, 보고서, API 명세, 디자인 산출물 등 문서 | https://github.com/Ewha-Capstone-It-is-possible/Docs |
-
-> 앱을 **End-to-End**로 실행하려면 `SoriSsack-Back`을 함께 띄우거나, 본 레포의 `.env`에 배포된 백엔드 URL을 지정해야 합니다(아래 [4. How to build](#4-how-to-build-개발-환경-구축) 참고).
 
 ---
 
@@ -125,19 +122,14 @@ SoriSsak-FE/
 - **features**: 사용자 행위 단위 기능 (예: `expression-creation`, `word-recommendation`).
 - **shared**: 도메인과 무관한 재사용 모듈 (axios 인스턴스, 공용 버튼, 토큰 등).
 
-자세한 코딩 컨벤션과 네이밍 규칙은 [`AGENTS.md`](./AGENTS.md)를 참고하세요.
-
 ### 3.2 백엔드 API 연동
 
 - 모든 HTTP 요청은 `src/shared/apis/apiClient.ts`의 axios 인스턴스를 통해 전송합니다.
 - Base URL은 `EXPO_PUBLIC_API_BASE_URL` 환경 변수로 주입되며, 미설정 시 `http://localhost:8000/api/v1`로 fallback 됩니다.
-- API 명세 전문은 [`docs/API_SPEC.md`](./docs/API_SPEC.md) 참고.
 
 ---
 
 ## 4. How to build (개발 환경 구축)
-
-처음 보는 사람도 그대로 따라 할 수 있도록 단계별로 안내합니다.
 
 ### 4.1 사전 요구 사항
 
@@ -162,14 +154,7 @@ corepack prepare pnpm@10.20.0 --activate
 npm install -g pnpm@10.20.0
 ```
 
-### 4.2 레포 Clone
-
-```bash
-git clone https://github.com/Ewha-Capstone-It-is-possible/SoriSsak-FE.git
-cd SoriSsak-FE
-```
-
-### 4.3 환경 변수 설정
+### 4.2 환경 변수 설정
 
 루트에 `.env` 파일을 생성하고 아래 예시를 복사해 사용합니다. **이 파일은 `.gitignore`에 포함되어 있어 커밋되지 않습니다.**
 
@@ -183,11 +168,7 @@ EXPO_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
 | --- | --- | --- | --- |
 | `EXPO_PUBLIC_API_BASE_URL` | 선택 | 백엔드 API Base URL. 미설정 시 `http://localhost:8000/api/v1`로 fallback | `http://3.26.181.63:8000/api/v1` |
 
-> **주의**: Expo는 `EXPO_PUBLIC_` 접두사가 붙은 변수만 클라이언트 번들에 주입합니다. 새 변수 추가 시 동일 규칙을 따르세요.
->
-> 외부 API Key(예: Clova Voice, OpenAI 등)는 **반드시 백엔드(SoriSsack-Back)**에서 관리합니다. 프론트엔드에 노출되어서는 안 됩니다.
-
-### 4.4 백엔드 연결 옵션
+### 4.3 백엔드 연결 옵션
 
 | 옵션 | 사용 시점 | 설정 |
 | --- | --- | --- |
@@ -214,7 +195,6 @@ pnpm start
 
 # 플랫폼 지정 실행
 pnpm ios       # iOS 시뮬레이터
-pnpm android   # Android 에뮬레이터
 pnpm web       # 웹 브라우저
 ```
 
@@ -239,23 +219,7 @@ pnpm web       # 웹 브라우저
 
 ## 6. How to test
 
-### 6.1 정적 분석 (Lint & Format)
-
-```bash
-# ESLint 검사
-pnpm lint
-
-# Prettier 포맷팅
-pnpm format
-```
-
-### 6.2 타입 검사
-
-```bash
-pnpm exec tsc --noEmit
-```
-
-### 6.3 수동 기능 테스트 시나리오
+### 6.1 수동 기능 테스트 시나리오
 
 본 프로젝트는 자동화된 e2e 테스트 대신 다음 시나리오를 수동 검증합니다.
 
@@ -266,15 +230,6 @@ pnpm exec tsc --noEmit
 5. **리포트 PDF 공유**가 정상 동작하는가? (`expo-print` + `expo-sharing`)
 6. 백엔드와의 API 통신이 정상인가? `docs/API_SPEC.md`의 각 엔드포인트가 200 응답을 반환하는지 확인.
 
-### 6.4 백엔드 헬스 체크
-
-앱과 백엔드가 정상 연결되었는지 빠르게 확인하려면 다음을 호출합니다.
-
-```bash
-curl ${EXPO_PUBLIC_API_BASE_URL:-http://localhost:8000/api/v1}/health
-# 기대 응답:
-# {"success": true, "data": {"status": "ok"}, "message": "서버가 정상 동작 중입니다."}
-```
 
 ---
 
@@ -330,8 +285,6 @@ curl ${EXPO_PUBLIC_API_BASE_URL:-http://localhost:8000/api/v1}/health
 ---
 
 ## 9. 사용한 오픈소스 설명
-
-라이선스 전문은 각 패키지의 저장소를 참조하세요. 대부분 MIT 라이선스이며 상업적 사용이 허용됩니다.
 
 ### 9.1 핵심 프레임워크 · 런타임
 
@@ -392,27 +345,3 @@ curl ${EXPO_PUBLIC_API_BASE_URL:-http://localhost:8000/api/v1}/health
 전체 의존성 목록은 [`package.json`](./package.json)을 참고하세요.
 
 ---
-
-## 부록: 빠른 시작 (TL;DR)
-
-```bash
-# 1. Clone
-git clone https://github.com/Ewha-Capstone-It-is-possible/SoriSsak-FE.git
-cd SoriSsak-FE
-
-# 2. 환경 변수
-echo "EXPO_PUBLIC_API_BASE_URL=http://3.26.181.63:8000/api/v1" > .env
-
-# 3. 설치 & 실행
-corepack enable && corepack prepare pnpm@10.20.0 --activate
-pnpm install
-pnpm start
-
-# 4. QR 코드를 Expo Go 앱으로 스캔 → 실기기 실행
-```
-
----
-
-## 라이선스
-
-본 프로젝트는 이화여자대학교 캡스톤디자인 산출물로, 별도 라이선스 명시 전까지 모든 권리는 팀 _이게되네_에 있습니다.
