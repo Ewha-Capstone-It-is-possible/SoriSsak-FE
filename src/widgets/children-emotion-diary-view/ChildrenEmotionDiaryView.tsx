@@ -30,8 +30,8 @@ type EmotionDiaryEntry = {
 
 const EMOTION_DIARY_ENTRIES: EmotionDiaryEntry[] = [
   {
-    id: "2026-05-12",
-    dateLabel: "5.12 화",
+    id: "2026-06-12",
+    dateLabel: "6.12 금",
     moodLabel: "차분",
     descriptionParagraphs: [
       "오늘은 익숙한 단어 카드를 차분하게 고르며 천천히 표현을 이어가는 모습이 보였어요.",
@@ -39,8 +39,8 @@ const EMOTION_DIARY_ENTRIES: EmotionDiaryEntry[] = [
     ],
   },
   {
-    id: "2026-05-14",
-    dateLabel: "5.14 목",
+    id: "2026-06-14",
+    dateLabel: "6.14 일",
     moodLabel: "편안",
     descriptionParagraphs: [
       "아침부터 표정이 안정적이었고, 음식과 장소 카드를 번갈아 고르며 익숙한 표현을 자연스럽게 사용했어요.",
@@ -48,8 +48,8 @@ const EMOTION_DIARY_ENTRIES: EmotionDiaryEntry[] = [
     ],
   },
   {
-    id: "2026-05-15",
-    dateLabel: "5.15 금",
+    id: "2026-06-15",
+    dateLabel: "6.15 월",
     moodLabel: "기쁨",
     descriptionParagraphs: [
       "좋아하는 활동 카드를 보자마자 미소를 보이며 먼저 선택하려는 반응이 나타났어요.",
@@ -57,8 +57,8 @@ const EMOTION_DIARY_ENTRIES: EmotionDiaryEntry[] = [
     ],
   },
   {
-    id: "2026-05-16",
-    dateLabel: "5.16 토",
+    id: "2026-06-16",
+    dateLabel: "6.16 화",
     moodLabel: "신남",
     descriptionParagraphs: [
       "놀이 시작 직후부터 빠르게 단어를 선택하며 적극적인 반응을 보였고, 활동 관련 표현이 평소보다 자주 나왔어요.",
@@ -66,8 +66,8 @@ const EMOTION_DIARY_ENTRIES: EmotionDiaryEntry[] = [
     ],
   },
   {
-    id: "2026-05-17",
-    dateLabel: "5.17 일",
+    id: "2026-06-17",
+    dateLabel: "6.17 수",
     moodLabel: "편안",
     descriptionParagraphs: [
       "익숙한 가족 카드와 음식 카드를 중심으로 안정적으로 선택하며 차분한 흐름을 이어갔어요.",
@@ -75,8 +75,8 @@ const EMOTION_DIARY_ENTRIES: EmotionDiaryEntry[] = [
     ],
   },
   {
-    id: "2026-05-18",
-    dateLabel: "5.18 월",
+    id: "2026-06-18",
+    dateLabel: "6.18 목",
     moodLabel: "기쁨",
     descriptionParagraphs: [
       "오늘은 원하는 단어를 먼저 고르며 또렷하게 의사를 표현하려는 시도가 여러 번 관찰되었어요.",
