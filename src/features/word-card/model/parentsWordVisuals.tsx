@@ -180,7 +180,7 @@ export function renderParentsWordIcon(
 }
 
 export function renderParentsWordVisual({
-  iconKey: _iconKey,
+  iconKey,
   imageUrl,
   size = 20,
 }: {
@@ -204,5 +204,9 @@ export function renderParentsWordVisual({
     );
   }
 
-  return renderGreenSvgIcon(size);
+  if (iconKey === PARENTS_WORD_ICON_KEY.PENCIL) {
+    return renderGreenSvgIcon(size);
+  }
+
+  return renderParentsWordIcon(iconKey, size);
 }
