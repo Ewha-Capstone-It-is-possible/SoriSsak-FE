@@ -9,7 +9,7 @@ import {
 } from "@/features/word-card/model/parentsWordStore";
 import {
   renderParentsCategoryIcon,
-  renderParentsWordIcon,
+  renderParentsWordVisual,
 } from "@/features/word-card/model/parentsWordVisuals";
 import {
   DeleteIcon,
@@ -324,7 +324,11 @@ export function ParentsHomeView() {
                 <View className="mt-5 flex-row flex-wrap gap-3">
                   {sectionWords.map((word) => (
                     <ParentWordChip
-                      icon={renderParentsWordIcon(word.iconKey, 20)}
+                      icon={renderParentsWordVisual({
+                        iconKey: word.iconKey,
+                        imageUrl: word.image_url,
+                        size: 20,
+                      })}
                       isFavorite={word.is_favorite}
                       key={word.key}
                       text={word.text}

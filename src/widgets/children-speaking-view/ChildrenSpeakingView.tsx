@@ -21,7 +21,7 @@ import {
 } from "@/features/word-card/model/childrenSelectedWordsStore";
 import {
   renderParentsCategoryIcon,
-  renderParentsWordIcon,
+  renderParentsWordVisual,
 } from "@/features/word-card/model/parentsWordVisuals";
 import {
   BaseModal,
@@ -540,7 +540,11 @@ export function ChildrenSpeakingView() {
               <View className="mt-3 flex-row flex-wrap gap-3">
                 {selectedWords.map((word) => (
                   <KeywordChip
-                    icon={renderParentsWordIcon(word.iconKey, 20)}
+                    icon={renderParentsWordVisual({
+                      iconKey: word.iconKey,
+                      imageUrl: word.image_url,
+                      size: 20,
+                    })}
                     key={`selected-${word.key}`}
                     text={word.text}
                     onPress={() => handleRemoveSelectedWord(word.key)}
@@ -623,7 +627,11 @@ export function ChildrenSpeakingView() {
                             >
                               {row.map((word) => (
                                 <KeywordCard
-                                  icon={renderParentsWordIcon(word.iconKey, 40)}
+                                  icon={renderParentsWordVisual({
+                                    iconKey: word.iconKey,
+                                    imageUrl: word.image_url,
+                                    size: 40,
+                                  })}
                                   isFavorite={word.is_favorite}
                                   key={word.key}
                                   onPress={() => handleSelectWord(word)}
@@ -672,7 +680,11 @@ export function ChildrenSpeakingView() {
                           >
                             {row.map((word) => (
                               <KeywordCard
-                                icon={renderParentsWordIcon(word.iconKey, 40)}
+                                icon={renderParentsWordVisual({
+                                  iconKey: word.iconKey,
+                                  imageUrl: word.image_url,
+                                  size: 40,
+                                })}
                                 isFavorite={word.is_favorite}
                                 key={word.key}
                                 onPress={() => handleSelectWord(word)}

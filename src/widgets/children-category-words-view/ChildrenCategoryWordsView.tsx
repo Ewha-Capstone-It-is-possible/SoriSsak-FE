@@ -12,7 +12,7 @@ import { resolveChildrenCategoryCardClassName } from "@/features/word-card/model
 import {
   type ParentsWordIconKey,
   renderParentsCategoryIcon,
-  renderParentsWordIcon,
+  renderParentsWordVisual,
 } from "@/features/word-card/model/parentsWordVisuals";
 import { Button, Header } from "@/shared/ui";
 import { router } from "expo-router";
@@ -70,6 +70,7 @@ function CategoryHeroCard({
 function ChildrenWordCard({
   categoryId,
   iconKey,
+  imageUrl,
   isFavorite = false,
   isSelected = false,
   onPress,
@@ -78,6 +79,7 @@ function ChildrenWordCard({
 }: {
   categoryId: string;
   iconKey: ParentsWordIconKey;
+  imageUrl?: string | null;
   isFavorite?: boolean;
   isSelected?: boolean;
   onPress?: () => void;
@@ -121,7 +123,11 @@ function ChildrenWordCard({
         })}
       >
         <View className="items-center justify-center">
-          {renderParentsWordIcon(iconKey, 40)}
+          {renderParentsWordVisual({
+            iconKey,
+            imageUrl,
+            size: 40,
+          })}
         </View>
         <Text
           className="mt-[10px] text-center typo-kid_16_b text-black_10"
@@ -276,6 +282,7 @@ export function ChildrenCategoryWordsView({
                           <ChildrenWordCard
                             categoryId={resolvedCategoryId}
                             iconKey={word.iconKey}
+                            imageUrl={word.image_url}
                             isFavorite={word.is_favorite}
                             isSelected={selectedWordKeys.includes(word.key)}
                             key={word.key}
@@ -335,6 +342,7 @@ export function ChildrenCategoryWordsView({
                             <ChildrenWordCard
                               categoryId={word.categoryId}
                               iconKey={word.iconKey}
+                              imageUrl={word.image_url}
                               isFavorite={word.is_favorite}
                               isSelected={selectedWordKeys.includes(word.key)}
                               key={word.key}
