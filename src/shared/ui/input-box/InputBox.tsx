@@ -20,6 +20,7 @@ export const InputBox = forwardRef<TextInput, InputBoxProps>(function InputBox(
     containerClassName,
     labelClassName,
     helperTextClassName,
+    focusedBorderClassName = "border-yellow_3",
     className,
     onBlur,
     onFocus,
@@ -63,7 +64,7 @@ export const InputBox = forwardRef<TextInput, InputBoxProps>(function InputBox(
           resolvedState === "error"
             ? "border-error"
             : resolvedState === "focused"
-              ? "border-yellow_3"
+              ? focusedBorderClassName
               : "border-black_1",
           className,
         )}

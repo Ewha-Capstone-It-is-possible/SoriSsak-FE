@@ -249,10 +249,13 @@ export function ParentsAddWordView() {
           <InputBox
             autoCapitalize="sentences"
             autoCorrect={false}
-            className="h-[52px] rounded-[18px] border border-black_4 bg-black_1 typo-caption_14_md text-black_10"
+            className="mt-4 h-[52px] rounded-[18px] border border-black_4 bg-black_1 typo-caption_14_md text-black_10"
+            cursorColor="#04CF5A"
+            focusedBorderClassName="border-success_light"
             onChangeText={setWordInput}
             placeholder="단어 및 문장을 입력해주세요."
             placeholderTextColor="#E3E3E3"
+            selectionColor="#04CF5A"
             value={wordInput}
           />
 
@@ -282,7 +285,10 @@ export function ParentsAddWordView() {
       <SelectionModal
         closeOnBackdropPress={false}
         inputProps={{
+          cursorColor: "#04CF5A",
+          focusedBorderClassName: "border-success_light",
           placeholder: "새 카테고리 입력",
+          selectionColor: "#04CF5A",
         }}
         inputValue={customCategory}
         onInputChangeText={setCustomCategory}

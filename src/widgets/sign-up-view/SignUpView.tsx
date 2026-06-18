@@ -1,4 +1,7 @@
+import { useRegisterParent } from "@/features/auth";
+import { ApiRequestError } from "@/shared/apis";
 import { LogoIcon } from "@/shared/assets/icons";
+import { TEST_BABY_ID } from "@/shared/configs";
 import { BottomNavBar, Button, Header, InputBox } from "@/shared/ui";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -16,6 +19,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 type SignUpFieldLabelProps = {
   label: string;
+  isRequired?: boolean;
 };
 
 type SignUpInputFieldProps = {
@@ -23,6 +27,7 @@ type SignUpInputFieldProps = {
   onChangeText: (value: string) => void;
   placeholder: string;
   value: string;
+  isRequired?: boolean;
   autoCapitalize?: TextInputProps["autoCapitalize"];
   autoCorrect?: boolean;
   keyboardType?: TextInputProps["keyboardType"];
@@ -32,11 +37,16 @@ type SignUpInputFieldProps = {
 
 const SIGN_UP_PLACEHOLDER_TEXT_COLOR = "#D0D0D0";
 
-const SignUpFieldLabel = ({ label }: SignUpFieldLabelProps) => {
+const SignUpFieldLabel = ({
+  label,
+  isRequired = true,
+}: SignUpFieldLabelProps) => {
   return (
     <View className="flex-row items-center">
       <Text className="typo-kid_20_b text-black_10">{label}</Text>
-      <Text className="ml-1 typo-kid_20_b text-error">*</Text>
+      {isRequired ? (
+        <Text className="ml-1 typo-kid_20_b text-error">*</Text>
+      ) : null}
     </View>
   );
 };
@@ -46,6 +56,7 @@ const SignUpInputField = ({
   onChangeText,
   placeholder,
   value,
+  isRequired = true,
   autoCapitalize = "none",
   autoCorrect = false,
   keyboardType,
@@ -54,7 +65,7 @@ const SignUpInputField = ({
 }: SignUpInputFieldProps) => {
   return (
     <View className="gap-[10px]">
-      <SignUpFieldLabel label={label} />
+      <SignUpFieldLabel isRequired={isRequired} label={label} />
       <InputBox
         autoCapitalize={autoCapitalize}
         autoCorrect={autoCorrect}
@@ -71,6 +82,7 @@ const SignUpInputField = ({
 };
 
 export const SignUpView = () => {
+  const { isRegisterParentPending, registerParent } = useRegisterParent();
   const [parentName, setParentName] = useState("");
   const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
@@ -88,39 +100,53 @@ export const SignUpView = () => {
   };
 
   const handleCheckDuplicateId = () => {
-    if (!userId.trim()) {
-      Alert.alert("아이디를 입력해주세요.");
-      return;
-    }
-
     Alert.alert(
-      "준비 중",
-      "아이디 중복 확인 기능은 아직 서버와 연결되지 않았습니다.",
+      "안내",
+      "현재 회원가입 API는 이메일 기반이라 아이디 중복 확인을 사용하지 않습니다.",
     );
   };
 
-  const handlePressNext = () => {
+  const handlePressNext = async () => {
+    const trimmedParentName = parentName.trim();
+    const trimmedPassword = password.trim();
+    const trimmedPasswordConfirm = passwordConfirm.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+
     if (
-      !parentName.trim() ||
-      !userId.trim() ||
-      !password.trim() ||
-      !passwordConfirm.trim() ||
-      !email.trim() ||
-      !phoneNumber.trim()
+      !trimmedParentName ||
+      !trimmedPassword ||
+      !trimmedPasswordConfirm ||
+      !normalizedEmail
     ) {
       Alert.alert("필수 항목을 모두 입력해주세요.");
       return;
     }
 
-    if (password !== passwordConfirm) {
+    if (trimmedPassword !== trimmedPasswordConfirm) {
       Alert.alert("비밀번호가 일치하지 않습니다.");
       return;
     }
 
-    router.push({
-      pathname: "/onboarding/[step]",
-      params: { step: "1" },
-    });
+    try {
+      await registerParent({
+        baby_id: TEST_BABY_ID,
+        parent_name: trimmedParentName,
+        email: normalizedEmail,
+        password: trimmedPassword,
+      });
+
+      router.push({
+        pathname: "/onboarding/[step]",
+        params: { step: "1" },
+      });
+    } catch (error) {
+      if (error instanceof ApiRequestError) {
+        Alert.alert("회원가입에 실패했어요.", error.message);
+        return;
+      }
+
+      Alert.alert("회원가입에 실패했어요.", "잠시 후 다시 시도해주세요.");
+    }
   };
 
   return (
@@ -160,7 +186,7 @@ export const SignUpView = () => {
                 />
 
                 <View className="gap-[10px]">
-                  <SignUpFieldLabel label="아이디" />
+                  <SignUpFieldLabel isRequired={false} label="아이디" />
                   <View className="flex-row items-center gap-3">
                     <View className="flex-1">
                       <InputBox
@@ -174,6 +200,7 @@ export const SignUpView = () => {
                       />
                     </View>
                     <Button
+                      disabled={isRegisterParentPending}
                       label="중복 확인"
                       onPress={handleCheckDuplicateId}
                       variant="outline"
@@ -210,6 +237,7 @@ export const SignUpView = () => {
 
                 <SignUpInputField
                   keyboardType="phone-pad"
+                  isRequired={false}
                   label="핸드폰 번호"
                   onChangeText={setPhoneNumber}
                   placeholder="핸드폰 번호를 입력해주세요."
@@ -221,7 +249,14 @@ export const SignUpView = () => {
           </ScrollView>
 
           <BottomNavBar>
-            <Button fullWidth label="다음" onPress={handlePressNext} />
+            <Button
+              disabled={isRegisterParentPending}
+              fullWidth
+              label={isRegisterParentPending ? "회원가입 중..." : "다음"}
+              onPress={() => {
+                void handlePressNext();
+              }}
+            />
           </BottomNavBar>
         </View>
       </KeyboardAvoidingView>

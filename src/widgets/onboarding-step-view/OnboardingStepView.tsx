@@ -131,6 +131,7 @@ export function OnboardingStepView() {
     if (isLastStep) {
       updateOnboardingState({
         childName: childName.trim(),
+        favoriteColor: selectedProfileColor ?? "",
         profileImageUri,
         parentModeCode: parentModeCode.trim(),
       });

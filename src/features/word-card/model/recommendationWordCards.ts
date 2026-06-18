@@ -1,5 +1,8 @@
 import type { RecommendedWord } from "@/features/word-recommendation/api/wordRecommendationApi";
-import type { ReadableWordCard } from "./wordCardReadModel";
+import {
+  createReadableRecommendedWordCard,
+  type ReadableWordCard,
+} from "./wordCardReadModel";
 
 function normalizeWordText(value: string) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
@@ -51,12 +54,18 @@ export function createRecommendationWordCards({
   const seenWordKeys = new Set<string>();
 
   return recommendedWords
-    .map((recommendedWord) =>
-      resolveRecommendedWordCard({
+    .map((recommendedWord) => {
+      const resolvedRecommendedWord = resolveRecommendedWordCard({
         recommendedWord,
         words,
-      }),
-    )
+      });
+
+      if (resolvedRecommendedWord) {
+        return resolvedRecommendedWord;
+      }
+
+      return createReadableRecommendedWordCard(recommendedWord);
+    })
     .filter((word): word is ReadableWordCard => Boolean(word))
     .filter((word) => !selectedWordKeySet.has(word.key))
     .filter((word) => {
