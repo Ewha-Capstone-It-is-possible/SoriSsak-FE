@@ -16,7 +16,7 @@ import {
   isSameDate,
   serializeDate,
 } from "@/shared/libs/calendarDate";
-import { BaseModal, BottomNavBar, Button, Header } from "@/shared/ui";
+import { BaseModal, BottomNavBar, Button, Header, LoadingDots } from "@/shared/ui";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState, type ReactNode } from "react";
@@ -306,6 +306,20 @@ const EmotionDiaryStateCard = ({
   );
 };
 
+const EmotionDiaryLoadingCard = () => {
+  return (
+    <View className="mt-6 items-center rounded-[28px] border border-yellow_3 bg-black_1 px-6 py-8">
+      <LoadingDots size={60} />
+      <Text className="mt-4 text-center typo-kid_18_b text-black_10">
+        감정일기를 준비하고 있어요
+      </Text>
+      <Text className="mt-3 text-center typo-caption_14_rg text-black_7">
+        선택한 날짜의 감정일기를 불러오고 있어요.
+      </Text>
+    </View>
+  );
+};
+
 export default function ChildrenEmotionDiaryView() {
   const [selectedDate, setSelectedDate] = useState(() => getTodayDate());
   const [displayedMonth, setDisplayedMonth] = useState(() =>
@@ -376,30 +390,29 @@ export default function ChildrenEmotionDiaryView() {
           showLeftArrow
         />
 
+        <View className="px-[30px] pb-4 pt-4">
+          <ChildrenProfileHero imageSize={102} nameSpacing={16} />
+
+          <DiaryDateSelector
+            dateLabel={selectedDateLabel}
+            onPressCalendar={handleOpenCalendar}
+            onPressNext={() => {
+              handleMoveDiary("next");
+            }}
+            onPressPrevious={() => {
+              handleMoveDiary("previous");
+            }}
+          />
+        </View>
+
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         >
-          <View className="px-[30px] pb-8 pt-4">
-            <ChildrenProfileHero />
-
-            <DiaryDateSelector
-              dateLabel={selectedDateLabel}
-              onPressCalendar={handleOpenCalendar}
-              onPressNext={() => {
-                handleMoveDiary("next");
-              }}
-              onPressPrevious={() => {
-                handleMoveDiary("previous");
-              }}
-            />
-
+          <View className="px-[30px] pb-8">
             {isPending ? (
-              <EmotionDiaryStateCard
-                description="선택한 날짜의 감정일기를 불러오고 있어요."
-                title="감정일기를 준비하고 있어요"
-              />
+              <EmotionDiaryLoadingCard />
             ) : null}
 
             {isError ? (
