@@ -20,6 +20,7 @@ import {
   ToothIcon,
   WritingIcon,
 } from "@/shared/assets/icons";
+import GreenSvg from "@/shared/assets/icons/Green.svg";
 import AngryPng from "@/shared/assets/icons/icon-angry.png";
 import BagPng from "@/shared/assets/icons/icon-bag.png";
 import BreadPng from "@/shared/assets/icons/icon-bread.png";
@@ -81,6 +82,10 @@ function renderPngIcon(source: number, size: number) {
       style={{ height: size, width: size }}
     />
   );
+}
+
+function renderGreenSvgIcon(size: number) {
+  return <GreenSvg height={size} width={size} />;
 }
 
 export function renderParentsCategoryIcon(
@@ -175,7 +180,7 @@ export function renderParentsWordIcon(
 }
 
 export function renderParentsWordVisual({
-  iconKey,
+  iconKey: _iconKey,
   imageUrl,
   size = 20,
 }: {
@@ -199,5 +204,5 @@ export function renderParentsWordVisual({
     );
   }
 
-  return renderParentsWordIcon(iconKey, size);
+  return renderGreenSvgIcon(size);
 }
