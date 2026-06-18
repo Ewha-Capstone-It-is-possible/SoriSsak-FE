@@ -9,4 +9,5 @@ export type InputBoxProps = TextInputProps & {
   containerClassName?: string;
   labelClassName?: string;
   helperTextClassName?: string;
+  focusedBorderClassName?: string;
 };

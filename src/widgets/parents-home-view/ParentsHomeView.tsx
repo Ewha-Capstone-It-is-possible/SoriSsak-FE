@@ -22,6 +22,7 @@ import { Button, SelectionModal } from "@/shared/ui";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
+import { ProfileRoleHeader } from "../profile-role-header/ProfileRoleHeader";
 import { ParentsScreenScaffold } from "../parents-screen-scaffold/ParentsScreenScaffold";
 
 type ParentWordChipProps = {
@@ -230,15 +231,33 @@ export function ParentsHomeView() {
   };
 
   return (
-    <ParentsScreenScaffold activeTab="home">
-      <View className="gap-5">
-        <Button
-          fullWidth
-          label="단어 추가하기"
-          onPress={handleOpenAddWordPage}
-          variant="login"
-        />
+    <ParentsScreenScaffold
+      activeTab="home"
+      header={
+        <View className="bg-[#FCFCF8] px-[30px] pt-4">
+          <ProfileRoleHeader
+            activeRole="parents"
+            onChildrenPress={() => {
+              router.replace("/children/speaking");
+            }}
+            onParentsPress={() => {
+              router.replace("/parents/home");
+            }}
+          />
 
+          <View className="pb-5 pt-8">
+            <Button
+              fullWidth
+              label="단어 추가하기"
+              onPress={handleOpenAddWordPage}
+              variant="login"
+            />
+          </View>
+        </View>
+      }
+      showProfileHeader={false}
+    >
+      <View className="gap-5">
         {isPending ? (
           <ParentsHomeStateCard
             title="카드 목록을 불러오는 중이에요"
@@ -320,7 +339,10 @@ export function ParentsHomeView() {
       <SelectionModal
         closeOnBackdropPress={false}
         inputProps={{
+          cursorColor: "#04CF5A",
+          focusedBorderClassName: "border-success_light",
           placeholder: "새 카테고리 입력",
+          selectionColor: "#04CF5A",
         }}
         inputValue={customCategory}
         onInputChangeText={setCustomCategory}
