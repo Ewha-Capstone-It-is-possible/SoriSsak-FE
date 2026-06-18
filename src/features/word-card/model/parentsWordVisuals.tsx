@@ -173,3 +173,31 @@ export function renderParentsWordIcon(
       return <PencilIcon height={size} width={size} />;
   }
 }
+
+export function renderParentsWordVisual({
+  iconKey,
+  imageUrl,
+  size = 20,
+}: {
+  iconKey: ParentsWordIconKey;
+  imageUrl?: string | null;
+  size?: number;
+}): ReactNode {
+  const normalizedImageUrl = imageUrl?.trim();
+
+  if (normalizedImageUrl) {
+    return (
+      <Image
+        resizeMode="contain"
+        source={{ uri: normalizedImageUrl }}
+        style={{
+          borderRadius: size / 5,
+          height: size,
+          width: size,
+        }}
+      />
+    );
+  }
+
+  return renderParentsWordIcon(iconKey, size);
+}

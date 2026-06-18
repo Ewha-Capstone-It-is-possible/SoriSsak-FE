@@ -9,6 +9,7 @@ export type WordRecommendationRequest = {
 export type RecommendedWord = {
   baby_card_id: number | null;
   card_id: number | null;
+  image_url?: string | null;
   text: string;
   pos: CardPartOfSpeech | null;
   system_score: number;
