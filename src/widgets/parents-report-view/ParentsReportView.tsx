@@ -597,7 +597,7 @@ export function ParentsReportView({
         />
 
         <ScrollView
-          className="flex-1 bg-[#FCFCF8]"
+          className="flex-1 bg-[#FFFFFF]"
           contentContainerStyle={{ paddingBottom: 30 }}
           showsVerticalScrollIndicator={false}
         >

@@ -265,7 +265,7 @@ function StatisticsSubTabButton({
       <Text
         className={joinClasses(
           "typo-kid_14_air",
-          isActive ? "text-black_1" : "text-black_6",
+          isActive ? "text-black_10" : "text-black_6",
         )}
       >
         {label}
