@@ -15,10 +15,7 @@ import {
   renderParentsCategoryIcon,
   renderParentsWordVisual,
 } from "@/features/word-card/model/parentsWordVisuals";
-import {
-  ApiRequestError,
-  checkIsApiConnectionError,
-} from "@/shared/apis";
+import { ApiRequestError } from "@/shared/apis";
 import { TEST_BABY_ID } from "@/shared/configs";
 import {
   Button,
@@ -41,8 +38,6 @@ type WordChipItem = {
   partOfSpeech: MockWordPreviewItem["partOfSpeech"];
   text: string;
 };
-
-type WordIconErrorAction = "create" | "suggest" | null;
 
 function parseSelectedCategoryIds(categoryIds?: string) {
   if (!categoryIds) {
@@ -183,8 +178,6 @@ export function ParentsAddWordView() {
     useState<WordChipItem | null>(null);
   const [isCategoryModalVisible, setIsCategoryModalVisible] = useState(false);
   const [isSuccessModalVisible, setIsSuccessModalVisible] = useState(false);
-  const [wordIconErrorAction, setWordIconErrorAction] =
-    useState<WordIconErrorAction>(null);
   const { createWordCard, isCreateWordCardPending } = useCreateWordCard();
   const {
     fetchWordCardSuggestions,
@@ -257,7 +250,6 @@ export function ParentsAddWordView() {
       return;
     }
 
-    setWordIconErrorAction(null);
     setPreviewInput(normalizedInput);
     setSuggestedWords([]);
 
@@ -270,11 +262,6 @@ export function ParentsAddWordView() {
 
       setSuggestedWords(nextSuggestedWords);
     } catch (error) {
-      if (checkIsApiConnectionError(error)) {
-        setWordIconErrorAction("suggest");
-        return;
-      }
-
       if (error instanceof ApiRequestError) {
         Alert.alert("추천 단어를 불러오지 못했어요.", error.message);
         return;
@@ -318,10 +305,6 @@ export function ParentsAddWordView() {
     setIsSuccessModalVisible(false);
   };
 
-  const handleCloseWordIconErrorModal = () => {
-    setWordIconErrorAction(null);
-  };
-
   const handleToggleCategory = (categoryId: string) => {
     setSelectedCategoryIds((prev) =>
       prev.includes(categoryId)
@@ -330,16 +313,10 @@ export function ParentsAddWordView() {
     );
   };
 
-  const handleConfirmCategory = async ({
-    useDefaultIcon = false,
-  }: {
-    useDefaultIcon?: boolean;
-  } = {}) => {
+  const handleConfirmCategory = async () => {
     if (!selectedPreviewWord || isCreateWordCardPending) {
       return;
     }
-
-    setWordIconErrorAction(null);
     const resolvedCategories = categories.filter((category) =>
       selectedCategoryIds.includes(category.id),
     );
@@ -377,7 +354,7 @@ export function ParentsAddWordView() {
           baby_category_id: category.babyCategoryId,
           baby_id: TEST_BABY_ID,
           category_name: category.categoryName,
-          image_url: useDefaultIcon ? null : selectedPreviewWord.imageUrl,
+          image_url: selectedPreviewWord.imageUrl,
           is_favorite: false,
           part_of_speech: selectedPreviewWord.partOfSpeech ?? null,
           text: selectedPreviewWord.text,
@@ -391,11 +368,6 @@ export function ParentsAddWordView() {
       handleCloseCategoryModal();
       setIsSuccessModalVisible(true);
     } catch (error) {
-      if (checkIsApiConnectionError(error)) {
-        setWordIconErrorAction("create");
-        return;
-      }
-
       if (error instanceof ApiRequestError) {
         Alert.alert("단어를 추가하지 못했어요.", error.message);
         return;
@@ -515,37 +487,6 @@ export function ParentsAddWordView() {
         primaryActionVariant="login"
         title="추가되었습니다."
         visible={isSuccessModalVisible}
-      />
-
-      <MessageModal
-        closeOnBackdropPress={false}
-        description="다시 시도하거나 기본 아이콘으로 계속 진행할 수 있어요."
-        onPrimaryActionPress={() => {
-          handleCloseWordIconErrorModal();
-
-          if (wordIconErrorAction === "create") {
-            void handleConfirmCategory({ useDefaultIcon: true });
-          }
-        }}
-        onRequestClose={handleCloseWordIconErrorModal}
-        onSecondaryActionPress={() => {
-          handleCloseWordIconErrorModal();
-
-          if (wordIconErrorAction === "suggest") {
-            void handleGeneratePreview();
-            return;
-          }
-
-          if (wordIconErrorAction === "create") {
-            void handleConfirmCategory();
-          }
-        }}
-        primaryActionLabel="기본 아이콘 사용하기"
-        primaryActionVariant="secondary"
-        secondaryActionLabel="다시 시도하기"
-        secondaryActionVariant="login"
-        title="네트워크가 불안정합니다."
-        visible={wordIconErrorAction !== null}
       />
     </ParentsScreenScaffold>
   );

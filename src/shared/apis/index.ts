@@ -1,10 +1,5 @@
 export { API_BASE_URL } from "./apiConfig";
-export {
-  ApiRequestError,
-  checkIsApiConnectionError,
-  checkIsApiTimeoutError,
-  createApiRequestError,
-} from "./apiError";
+export { ApiRequestError, createApiRequestError } from "./apiError";
 export { apiClient } from "./apiClient";
 export type {
   ApiFailureResponse,

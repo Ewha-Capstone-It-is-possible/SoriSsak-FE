@@ -8,6 +8,8 @@ import {
   type CardPartOfSpeech,
 } from "./wordCardApi";
 
+const WORD_CARD_SUGGEST_TIMEOUT_MS = 3_000;
+
 export type WordCardSuggestRequest = {
   baby_id: number;
   text: string;
@@ -98,6 +100,9 @@ export const fetchWordCardSuggestions = async ({
     {
       ...payload,
       count,
+    },
+    {
+      timeout: WORD_CARD_SUGGEST_TIMEOUT_MS,
     },
   );
   const data = unwrapApiResponse(response.data);

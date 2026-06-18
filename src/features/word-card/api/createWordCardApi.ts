@@ -5,6 +5,8 @@ import {
 } from "@/shared/apis";
 import type { CardPartOfSpeech } from "./wordCardApi";
 
+const CREATE_WORD_CARD_TIMEOUT_MS = 3_000;
+
 export type CreateWordCardRequest = {
   baby_id: number;
   text: string;
@@ -21,6 +23,9 @@ export const createWordCard = async (
   const response = await apiClient.post<ApiSuccessResponse<unknown>>(
     "/cards",
     payload,
+    {
+      timeout: CREATE_WORD_CARD_TIMEOUT_MS,
+    },
   );
 
   return unwrapApiResponse(response.data);

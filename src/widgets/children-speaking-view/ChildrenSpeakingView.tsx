@@ -4,10 +4,7 @@ import {
   type GeneratedExpression,
   useExpressionGenerate,
 } from "@/features/expression-creation";
-import {
-  ApiRequestError,
-  checkIsApiTimeoutError,
-} from "@/shared/apis";
+import { ApiRequestError } from "@/shared/apis";
 import { TEST_BABY_ID } from "@/shared/configs";
 import {
   applyWordCardFavoriteState,
@@ -32,7 +29,6 @@ import {
   Button,
   InputModal,
   LoadingDots,
-  MessageModal,
 } from "@/shared/ui";
 import {
   setAudioModeAsync,
@@ -374,8 +370,6 @@ export function ChildrenSpeakingView() {
     useState(false);
   const [isGeneratedResultModalVisible, setIsGeneratedResultModalVisible] =
     useState(false);
-  const [isGenerateTimeoutModalVisible, setIsGenerateTimeoutModalVisible] =
-    useState(false);
   const [generatedExpression, setGeneratedExpression] =
     useState<GeneratedExpression | null>(null);
   const expressionRequestIdRef = useRef(0);
@@ -419,10 +413,6 @@ export function ChildrenSpeakingView() {
     setIsGeneratedResultModalVisible(false);
   };
 
-  const handleCloseGenerateTimeoutModal = () => {
-    setIsGenerateTimeoutModalVisible(false);
-  };
-
   const handleConfirmParentMode = () => {
     const resolvedParentModeCode = onboardingParentModeCode.trim() || "0518";
 
@@ -448,7 +438,6 @@ export function ChildrenSpeakingView() {
       return;
     }
 
-    setIsGenerateTimeoutModalVisible(false);
     expressionRequestIdRef.current += 1;
     const requestId = expressionRequestIdRef.current;
 
@@ -474,11 +463,6 @@ export function ChildrenSpeakingView() {
       setIsGeneratedResultModalVisible(true);
     } catch (error) {
       if (expressionRequestIdRef.current !== requestId) {
-        return;
-      }
-
-      if (checkIsApiTimeoutError(error)) {
-        setIsGenerateTimeoutModalVisible(true);
         return;
       }
 
@@ -829,23 +813,6 @@ export function ChildrenSpeakingView() {
         title="비밀번호를 입력해주세요."
         value={parentPassword}
         visible={isParentModeModalVisible}
-      />
-
-      <MessageModal
-        closeOnBackdropPress={false}
-        description="잠시 후 다시 시도해주세요."
-        onPrimaryActionPress={handleCloseGenerateTimeoutModal}
-        onRequestClose={handleCloseGenerateTimeoutModal}
-        onSecondaryActionPress={() => {
-          handleCloseGenerateTimeoutModal();
-          void handleSpeakSelectedWords();
-        }}
-        primaryActionLabel="닫기"
-        primaryActionVariant="secondary"
-        secondaryActionLabel="다시하기"
-        secondaryActionVariant="login"
-        title="지금은 어려워요!"
-        visible={isGenerateTimeoutModalVisible}
       />
 
       {generatedExpression && isGeneratedResultModalVisible ? (
