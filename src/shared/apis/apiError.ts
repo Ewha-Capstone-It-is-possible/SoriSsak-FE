@@ -22,6 +22,8 @@ const DEFAULT_API_ERROR_MESSAGE = "요청 처리 중 오류가 발생했습니�
 const NETWORK_ERROR_MESSAGE = "네트워크 연결을 확인해주세요.";
 const TIMEOUT_ERROR_MESSAGE = "요청 시간이 초과되었습니다.";
 const SERVER_ERROR_MESSAGE = "서버 오류가 발생했습니다.";
+const API_TIMEOUT_ERROR_CODE = "ECONNABORTED";
+const API_NETWORK_ERROR_CODE = "ERR_NETWORK";
 
 export class ApiRequestError extends Error {
   status?: number;
@@ -114,7 +116,7 @@ const createApiErrorMessage = ({
     return responseData.detail.map(({ msg }) => msg).join(", ");
   }
 
-  if (axiosErrorCode === "ECONNABORTED") {
+  if (axiosErrorCode === API_TIMEOUT_ERROR_CODE) {
     return TIMEOUT_ERROR_MESSAGE;
   }
 
@@ -152,4 +154,19 @@ export const createApiRequestError = (error: unknown) => {
     code: getApiErrorCode(responseData, error.code),
     responseData,
   });
+};
+
+export const checkIsApiTimeoutError = (error: unknown) => {
+  return (
+    error instanceof ApiRequestError &&
+    error.code === API_TIMEOUT_ERROR_CODE
+  );
+};
+
+export const checkIsApiConnectionError = (error: unknown) => {
+  return (
+    error instanceof ApiRequestError &&
+    (error.code === API_TIMEOUT_ERROR_CODE ||
+      error.code === API_NETWORK_ERROR_CODE)
+  );
 };
