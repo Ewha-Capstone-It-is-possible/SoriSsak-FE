@@ -1,6 +1,11 @@
 import { useOnboardingStore } from "@/features/onboarding";
 import { StarFillIcon, StarIcon, TalkIcon } from "@/shared/assets/icons";
-import { useExpressionSave } from "@/features/expression-creation";
+import {
+  type GeneratedExpression,
+  useExpressionGenerate,
+} from "@/features/expression-creation";
+import { ApiRequestError } from "@/shared/apis";
+import { TEST_BABY_ID } from "@/shared/configs";
 import {
   applyWordCardFavoriteState,
   type ReadableWordCard,
@@ -18,12 +23,29 @@ import {
   renderParentsCategoryIcon,
   renderParentsWordIcon,
 } from "@/features/word-card/model/parentsWordVisuals";
-import { BottomNavBar, Button, InputModal } from "@/shared/ui";
-import * as Speech from "expo-speech";
+import {
+  BaseModal,
+  BottomNavBar,
+  Button,
+  InputModal,
+  LoadingDots,
+} from "@/shared/ui";
+import {
+  setAudioModeAsync,
+  useAudioPlayer,
+  useAudioPlayerStatus,
+} from "expo-audio";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ProfileRoleHeader } from "../profile-role-header/ProfileRoleHeader";
 
@@ -200,10 +222,141 @@ function ChildrenStateCard({
   );
 }
 
+type GeneratedExpressionCardProps = {
+  generatedExpression: GeneratedExpression;
+  onRequestClose: () => void;
+};
+
+type ExpressionGenerateLoadingModalProps = {
+  visible: boolean;
+};
+
+function ExpressionGenerateLoadingModal({
+  visible,
+}: ExpressionGenerateLoadingModalProps) {
+  return (
+    <BaseModal
+      contentContainerClassName="items-center px-6 py-7"
+      maxWidth={220}
+      onRequestClose={() => {
+        return;
+      }}
+      visible={visible}
+    >
+      <LoadingDots size={64} />
+      <Text className="mt-4 text-center typo-kid_16_b text-black_10">
+        생성 중
+      </Text>
+      <Text className="mt-2 text-center typo-caption_14_md text-black_7">
+        {"문장, 이미지, 음성을\n만들고 있어요."}
+      </Text>
+    </BaseModal>
+  );
+}
+
+function GeneratedExpressionModal({
+  generatedExpression,
+  onRequestClose,
+}: GeneratedExpressionCardProps) {
+  const imageUrl = generatedExpression.image.image_url;
+  const audioUrl = generatedExpression.audio.audio_url;
+  const hasPlayedAudioRef = useRef(false);
+  const player = useAudioPlayer(audioUrl, {
+    downloadFirst: true,
+    updateInterval: 500,
+  });
+  const playerStatus = useAudioPlayerStatus(player);
+  const isAudioReady = Boolean(audioUrl) && playerStatus.isLoaded;
+  const audioButtonLabel = !audioUrl
+    ? "음성 URL 없음"
+    : !playerStatus.isLoaded
+      ? "음성 준비 중"
+      : playerStatus.playing
+        ? "재생 중"
+        : "다시 말하기";
+
+  useEffect(() => {
+    if (!isAudioReady || hasPlayedAudioRef.current) {
+      return;
+    }
+
+    try {
+      player.seekTo(0);
+      player.play();
+      hasPlayedAudioRef.current = true;
+    } catch {
+      return;
+    }
+  }, [isAudioReady, player]);
+
+  const handleReplayAudio = () => {
+    if (!audioUrl) {
+      Alert.alert("음성 URL이 없어요.", "백엔드에서 음성 URL을 아직 내려주지 않았어요.");
+      return;
+    }
+
+    try {
+      player.seekTo(0);
+      player.play();
+    } catch {
+      Alert.alert("음성을 재생할 수 없어요.", "잠시 후 다시 시도해주세요.");
+    }
+  };
+
+  return (
+    <BaseModal
+      closeOnBackdropPress
+      contentContainerClassName="px-5 py-5"
+      maxWidth={360}
+      onRequestClose={onRequestClose}
+      visible
+    >
+      <View className="items-center">
+        <Text className="text-center typo-kid_20_b text-black_10">
+          {generatedExpression.sentence}
+        </Text>
+      </View>
+
+      {imageUrl ? (
+        <View className="mt-5 overflow-hidden rounded-[18px] border border-black_4 bg-black_1">
+          <Image
+            source={{ uri: imageUrl }}
+            style={{ aspectRatio: 1, width: "100%" }}
+          />
+        </View>
+      ) : (
+        <Text className="mt-5 text-center typo-caption_14_rg text-black_7">
+          생성된 이미지 URL이 아직 없어요.
+        </Text>
+      )}
+
+      <View className="mt-5 gap-3">
+        <Button
+          fullWidth
+          label={audioButtonLabel}
+          onPress={handleReplayAudio}
+          variant="secondary"
+          disabled={!isAudioReady}
+          textClassName="typo-kid_16_b"
+        />
+        <Button
+          fullWidth
+          label="닫기"
+          onPress={onRequestClose}
+          textClassName="typo-kid_16_b"
+        />
+      </View>
+    </BaseModal>
+  );
+}
+
 export function ChildrenSpeakingView() {
   const { data, isError, isPending, refetch } = useWordCardsQuery();
-  const { childName, parentModeCode: onboardingParentModeCode } =
-    useOnboardingStore();
+  const {
+    childName,
+    favoriteColor,
+    parentModeCode: onboardingParentModeCode,
+  } = useOnboardingStore();
   const { favoriteByKey } = useWordCardFavoriteStore();
   const { selectedWordKeys } = useChildrenSelectedWordsStore();
   const categories = data?.categories ?? [];
@@ -215,14 +368,17 @@ export function ChildrenSpeakingView() {
   const [parentPassword, setParentPassword] = useState("");
   const [isParentModeModalVisible, setIsParentModeModalVisible] =
     useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [lastSavedSentenceText, setLastSavedSentenceText] = useState<
-    string | null
-  >(null);
-  const speechRequestIdRef = useRef(0);
+  const [isGeneratedResultModalVisible, setIsGeneratedResultModalVisible] =
+    useState(false);
+  const [generatedExpression, setGeneratedExpression] =
+    useState<GeneratedExpression | null>(null);
+  const expressionRequestIdRef = useRef(0);
   const favoriteWords = words.filter((word) => word.is_favorite);
-  const { hasSaveExpressionError, isSaveExpressionPending, saveExpression } =
-    useExpressionSave();
+  const {
+    generateExpression,
+    hasGenerateExpressionError,
+    isGenerateExpressionPending,
+  } = useExpressionGenerate();
   const {
     handleRemoveSelectedWord,
     handleSelectWord,
@@ -242,7 +398,7 @@ export function ChildrenSpeakingView() {
   const recommendedWordRows = chunkItems(recommendedWords, 3);
   const hasWordCards = words.length > 0;
   const isSpeakDisabled =
-    selectedWords.length === 0 || isSaveExpressionPending || isSpeaking;
+    selectedWords.length === 0 || isGenerateExpressionPending;
 
   const handleOpenParentModeModal = () => {
     setIsParentModeModalVisible(true);
@@ -251,6 +407,10 @@ export function ChildrenSpeakingView() {
   const handleCloseParentModeModal = () => {
     setParentPassword("");
     setIsParentModeModalVisible(false);
+  };
+
+  const handleCloseGeneratedResultModal = () => {
+    setIsGeneratedResultModalVisible(false);
   };
 
   const handleConfirmParentMode = () => {
@@ -273,91 +433,71 @@ export function ChildrenSpeakingView() {
     void refetch();
   };
 
-  const handleSaveExpression = async ({
-    requestId,
-    sentenceText,
-  }: {
-    requestId: number;
-    sentenceText: string;
-  }) => {
-    const savedExpression = await saveExpression({
-      playedTts: true,
-      sentenceText,
-    });
-
-    if (speechRequestIdRef.current !== requestId) {
-      return;
-    }
-
-    if (!savedExpression) {
-      Alert.alert(
-        "문장 저장에 실패했어요.",
-        "네트워크 상태를 확인한 뒤 다시 시도해주세요.",
-      );
-      return;
-    }
-
-    clearChildrenSelectedWords();
-    setLastSavedSentenceText(savedExpression.sentence_text);
-  };
-
   const handleSpeakSelectedWords = async () => {
     if (selectedWords.length === 0) {
       return;
     }
 
-    speechRequestIdRef.current += 1;
-    const requestId = speechRequestIdRef.current;
-    const sentenceText = selectedWords.map((word) => word.text).join(" ");
+    expressionRequestIdRef.current += 1;
+    const requestId = expressionRequestIdRef.current;
 
-    await Speech.stop();
-    setIsSpeaking(true);
+    try {
+      const generatedExpressionResult = await generateExpression({
+        baby_id: TEST_BABY_ID,
+        favorite_color: favoriteColor || undefined,
+        save: true,
+        words: selectedWords.map((word) => ({
+          baby_card_id: word.baby_card_id ?? null,
+          card_id: word.card_id ?? null,
+          pos: word.part_of_speech,
+          text: word.text,
+        })),
+      });
 
-    Speech.speak(sentenceText, {
-      language: "ko-KR",
-      onDone: () => {
-        if (speechRequestIdRef.current === requestId) {
-          setIsSpeaking(false);
-          void handleSaveExpression({
-            requestId,
-            sentenceText,
-          });
-        }
-      },
-      onError: () => {
-        if (speechRequestIdRef.current === requestId) {
-          setIsSpeaking(false);
-          Alert.alert(
-            "음성 재생에 실패했어요.",
-            "기기 음량과 TTS 설정을 확인해주세요.",
-          );
-        }
-      },
-      onStopped: () => {
-        if (speechRequestIdRef.current === requestId) {
-          setIsSpeaking(false);
-        }
-      },
-      pitch: 1,
-      rate: 0.9,
-    });
+      if (expressionRequestIdRef.current !== requestId) {
+        return;
+      }
+
+      clearChildrenSelectedWords();
+      setGeneratedExpression(generatedExpressionResult);
+      setIsGeneratedResultModalVisible(true);
+    } catch (error) {
+      if (expressionRequestIdRef.current !== requestId) {
+        return;
+      }
+
+      if (error instanceof ApiRequestError) {
+        Alert.alert("문장 생성에 실패했어요.", error.message);
+        return;
+      }
+
+      Alert.alert(
+        "문장 생성에 실패했어요.",
+        "잠시 후 다시 시도해주세요.",
+      );
+    }
   };
 
   useEffect(() => {
+    void setAudioModeAsync({
+      interruptionMode: "mixWithOthers",
+      playsInSilentMode: true,
+    }).catch(() => {
+      return null;
+    });
+  }, []);
+
+  useEffect(() => {
     if (selectedWords.length > 0) {
-      setLastSavedSentenceText(null);
+      setGeneratedExpression(null);
+      setIsGeneratedResultModalVisible(false);
       return;
     }
-
-    speechRequestIdRef.current += 1;
-    setIsSpeaking(false);
-    void Speech.stop();
   }, [selectedWords.length]);
 
   useEffect(() => {
     return () => {
-      speechRequestIdRef.current += 1;
-      void Speech.stop();
+      expressionRequestIdRef.current += 1;
     };
   }, []);
 
@@ -373,68 +513,60 @@ export function ChildrenSpeakingView() {
           />
         </View>
 
+        <View className="px-[30px] pb-5 pt-4">
+          <Pressable
+            accessibilityLabel="말하기 시작"
+            accessibilityRole="button"
+            className="h-[56px] flex-row items-center justify-center rounded-[18px] bg-yellow_3"
+            disabled={isSpeakDisabled}
+            onPress={handleSpeakSelectedWords}
+            style={({ pressed }) => ({
+              opacity: isSpeakDisabled ? 0.45 : pressed ? 0.84 : 1,
+            })}
+          >
+            <View className="mr-[10px] h-6 w-6 items-center justify-center">
+              <TalkIcon height={24} width={24} />
+            </View>
+            <Text className="typo-kid_16_b text-black_10">
+              {isGenerateExpressionPending ? "생성 중" : "말하기"}
+            </Text>
+          </Pressable>
+
+          <View className="mt-5 rounded-[22px] border border-yellow_3 bg-black_1 px-[18px] py-[18px]">
+            <Text className="typo-caption_14_rg text-black_7">
+              선택한 단어
+            </Text>
+            {selectedWords.length > 0 ? (
+              <View className="mt-3 flex-row flex-wrap gap-3">
+                {selectedWords.map((word) => (
+                  <KeywordChip
+                    icon={renderParentsWordIcon(word.iconKey, 20)}
+                    key={`selected-${word.key}`}
+                    text={word.text}
+                    onPress={() => handleRemoveSelectedWord(word.key)}
+                  />
+                ))}
+              </View>
+            ) : (
+              <Text className="mt-3 typo-caption_14_rg text-black_6">
+                아래 단어를 누르면 여기에 차례대로 담겨요.
+              </Text>
+            )}
+            {!isGenerateExpressionPending && hasGenerateExpressionError ? (
+              <Text className="mt-3 typo-caption_14_md text-black_7">
+                문장 생성에 실패했어요. 다시 말하기를 눌러 시도해주세요.
+              </Text>
+            ) : null}
+          </View>
+        </View>
+
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 28 }}
           showsVerticalScrollIndicator={false}
         >
           <View className="px-[30px] pb-4">
-            <Pressable
-              accessibilityLabel="말하기 시작"
-              accessibilityRole="button"
-              className="mt-10 h-[56px] flex-row items-center justify-center rounded-[18px] bg-yellow_3"
-              disabled={isSpeakDisabled}
-              onPress={handleSpeakSelectedWords}
-              style={({ pressed }) => ({
-                opacity: isSpeakDisabled ? 0.45 : pressed ? 0.84 : 1,
-              })}
-            >
-              <View className="mr-[10px] h-6 w-6 items-center justify-center">
-                <TalkIcon height={24} width={24} />
-              </View>
-              <Text className="typo-kid_16_b text-black_10">
-                {isSpeaking ? "말하는 중" : "말하기"}
-              </Text>
-            </Pressable>
-
-            <View className="mt-5 rounded-[22px] border border-yellow_3 bg-black_1 px-[18px] py-[18px]">
-              <Text className="typo-caption_14_rg text-black_7">
-                선택한 단어
-              </Text>
-              {selectedWords.length > 0 ? (
-                <View className="mt-3 flex-row flex-wrap gap-3">
-                  {selectedWords.map((word) => (
-                    <KeywordChip
-                      icon={renderParentsWordIcon(word.iconKey, 20)}
-                      key={`selected-${word.key}`}
-                      text={word.text}
-                      onPress={() => handleRemoveSelectedWord(word.key)}
-                    />
-                  ))}
-                </View>
-              ) : (
-                <Text className="mt-3 typo-caption_14_rg text-black_6">
-                  아래 단어를 누르면 여기에 차례대로 담겨요.
-                </Text>
-              )}
-              {isSaveExpressionPending ? (
-                <Text className="mt-3 typo-caption_14_md text-black_7">
-                  문장을 저장하고 있어요.
-                </Text>
-              ) : null}
-              {!isSaveExpressionPending && lastSavedSentenceText ? (
-                <Text className="mt-3 typo-caption_14_md text-black_7">
-                  {`"${lastSavedSentenceText}" 문장을 저장했어요.`}
-                </Text>
-              ) : null}
-              {!isSaveExpressionPending && hasSaveExpressionError ? (
-                <Text className="mt-3 typo-caption_14_md text-black_7">
-                  문장 저장에 실패했어요. 다시 말하기를 눌러 저장해주세요.
-                </Text>
-              ) : null}
-            </View>
-
-            <View className="mt-8">
+            <View>
               {isPending ? (
                 <ChildrenStateCard
                   title="단어 카드를 불러오는 중이에요"
@@ -460,73 +592,83 @@ export function ChildrenSpeakingView() {
 
               {!isPending && !isError && hasWordCards ? (
                 <>
-                  <Text className="typo-kid_20_b text-black_10">즐겨찾기</Text>
-                  {favoriteWordRows.length > 0 ? (
-                    <View className="mt-5 gap-3">
-                      {favoriteWordRows.map((row, rowIndex) => (
-                        <View
-                          className="flex-row gap-3"
-                          key={`favorite-row-${rowIndex + 1}`}
-                        >
-                          {row.map((word) => (
-                            <KeywordCard
-                              icon={renderParentsWordIcon(word.iconKey, 40)}
-                              isFavorite={word.is_favorite}
-                              key={word.key}
-                              onPress={() => handleSelectWord(word)}
-                              onPressFavorite={() => handleToggleFavorite(word)}
-                              text={word.text}
-                              variant="favorite"
-                            />
-                          ))}
-                          {row.length < 3
-                            ? Array.from({ length: 3 - row.length }).map(
-                                (_, index) => (
-                                  <View
-                                    className="flex-1"
-                                    key={`favorite-empty-${rowIndex + 1}-${index + 1}`}
-                                  />
-                                ),
-                              )
-                            : null}
-                        </View>
-                      ))}
-                    </View>
-                  ) : (
-                    <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
-                      <Text className="text-center typo-caption_14_md text-black_7">
-                        즐겨찾기한 단어가 아직 없어요.
+                  {selectedWords.length > 0 ? (
+                    <View>
+                      <Text className="typo-kid_20_b text-black_10">
+                        추천 단어
                       </Text>
+                      {isRecommendationPending ? (
+                        <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
+                          <Text className="text-center typo-caption_14_md text-black_7">
+                            추천 단어를 불러오는 중이에요.
+                          </Text>
+                        </View>
+                      ) : null}
+                      {!isRecommendationPending && hasRecommendationError ? (
+                        <ChildrenStateCard
+                          title="추천 단어를 불러오지 못했어요"
+                          description="잠시 후 다시 시도해주세요."
+                          actionLabel="다시 시도"
+                          onActionPress={retryRecommendations}
+                        />
+                      ) : null}
+                      {!isRecommendationPending &&
+                      !hasRecommendationError &&
+                      recommendedWordRows.length > 0 ? (
+                        <View className="mt-5 gap-3">
+                          {recommendedWordRows.map((row, rowIndex) => (
+                            <View
+                              className="flex-row gap-3"
+                              key={`recommended-row-${rowIndex + 1}`}
+                            >
+                              {row.map((word) => (
+                                <KeywordCard
+                                  icon={renderParentsWordIcon(word.iconKey, 40)}
+                                  isFavorite={word.is_favorite}
+                                  key={word.key}
+                                  onPress={() => handleSelectWord(word)}
+                                  onPressFavorite={() =>
+                                    handleToggleFavorite(word)
+                                  }
+                                  text={word.text}
+                                />
+                              ))}
+                              {row.length < 3
+                                ? Array.from({ length: 3 - row.length }).map(
+                                    (_, index) => (
+                                      <View
+                                        className="flex-1"
+                                        key={`recommended-empty-${rowIndex + 1}-${index + 1}`}
+                                      />
+                                    ),
+                                  )
+                                : null}
+                            </View>
+                          ))}
+                        </View>
+                      ) : null}
+                      {!isRecommendationPending &&
+                      !hasRecommendationError &&
+                      recommendedWordRows.length === 0 ? (
+                        <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
+                          <Text className="text-center typo-caption_14_md text-black_7">
+                            추천할 단어가 아직 없어요.
+                          </Text>
+                        </View>
+                      ) : null}
                     </View>
-                  )}
+                  ) : null}
 
                   <View className="mt-8">
                     <Text className="typo-kid_20_b text-black_10">
-                      추천 단어
+                      즐겨찾기
                     </Text>
-                    {isRecommendationPending ? (
-                      <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
-                        <Text className="text-center typo-caption_14_md text-black_7">
-                          추천 단어를 불러오는 중이에요.
-                        </Text>
-                      </View>
-                    ) : null}
-                    {!isRecommendationPending && hasRecommendationError ? (
-                      <ChildrenStateCard
-                        title="추천 단어를 불러오지 못했어요"
-                        description="잠시 후 다시 시도해주세요."
-                        actionLabel="다시 시도"
-                        onActionPress={retryRecommendations}
-                      />
-                    ) : null}
-                    {!isRecommendationPending &&
-                    !hasRecommendationError &&
-                    recommendedWordRows.length > 0 ? (
+                    {favoriteWordRows.length > 0 ? (
                       <View className="mt-5 gap-3">
-                        {recommendedWordRows.map((row, rowIndex) => (
+                        {favoriteWordRows.map((row, rowIndex) => (
                           <View
                             className="flex-row gap-3"
-                            key={`recommended-row-${rowIndex + 1}`}
+                            key={`favorite-row-${rowIndex + 1}`}
                           >
                             {row.map((word) => (
                               <KeywordCard
@@ -534,10 +676,9 @@ export function ChildrenSpeakingView() {
                                 isFavorite={word.is_favorite}
                                 key={word.key}
                                 onPress={() => handleSelectWord(word)}
-                                onPressFavorite={() =>
-                                  handleToggleFavorite(word)
-                                }
+                                onPressFavorite={() => handleToggleFavorite(word)}
                                 text={word.text}
+                                variant="favorite"
                               />
                             ))}
                             {row.length < 3
@@ -545,7 +686,7 @@ export function ChildrenSpeakingView() {
                                   (_, index) => (
                                     <View
                                       className="flex-1"
-                                      key={`recommended-empty-${rowIndex + 1}-${index + 1}`}
+                                      key={`favorite-empty-${rowIndex + 1}-${index + 1}`}
                                     />
                                   ),
                                 )
@@ -553,18 +694,13 @@ export function ChildrenSpeakingView() {
                           </View>
                         ))}
                       </View>
-                    ) : null}
-                    {!isRecommendationPending &&
-                    !hasRecommendationError &&
-                    recommendedWordRows.length === 0 ? (
+                    ) : (
                       <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
                         <Text className="text-center typo-caption_14_md text-black_7">
-                          {selectedWords.length > 0
-                            ? "추천할 단어가 아직 없어요."
-                            : "단어를 고르면 여기에 추천 단어가 보여요."}
+                          즐겨찾기한 단어가 아직 없어요.
                         </Text>
                       </View>
-                    ) : null}
+                    )}
                   </View>
 
                   <View className="mt-8">
@@ -665,6 +801,17 @@ export function ChildrenSpeakingView() {
         title="비밀번호를 입력해주세요."
         value={parentPassword}
         visible={isParentModeModalVisible}
+      />
+
+      {generatedExpression && isGeneratedResultModalVisible ? (
+        <GeneratedExpressionModal
+          generatedExpression={generatedExpression}
+          onRequestClose={handleCloseGeneratedResultModal}
+        />
+      ) : null}
+
+      <ExpressionGenerateLoadingModal
+        visible={isGenerateExpressionPending}
       />
     </SafeAreaView>
   );

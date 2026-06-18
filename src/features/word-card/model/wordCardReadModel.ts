@@ -2,7 +2,14 @@ import {
   PARENTS_WORD_ICON_KEY,
   type ParentsWordIconKey,
 } from "./parentsWordVisuals";
-import { getWordCardKind, type WordCard, type WordCardKind } from "../api";
+import {
+  CARD_SOURCE,
+  CARD_STATUS,
+  getWordCardKind,
+  type WordCard,
+  type WordCardKind,
+} from "../api";
+import type { RecommendedWord } from "@/features/word-recommendation/api/wordRecommendationApi";
 
 const WORD_CARD_CATEGORY_ID = {
   ACTIVITY: "activity",
@@ -316,7 +323,9 @@ const getWordCardIconKey = ({
   );
 };
 
-const createReadableWordCard = (wordCard: WordCard): ReadableWordCard => {
+export const createReadableWordCard = (
+  wordCard: WordCard,
+): ReadableWordCard => {
   const categoryId = getWordCardCategoryId(wordCard);
 
   return {
@@ -329,6 +338,26 @@ const createReadableWordCard = (wordCard: WordCard): ReadableWordCard => {
     key: getWordCardKey(wordCard, categoryId),
     kind: getWordCardKind(wordCard),
   };
+};
+
+export const createReadableRecommendedWordCard = (
+  recommendedWord: RecommendedWord,
+): ReadableWordCard => {
+  return createReadableWordCard({
+    baby_card_id: recommendedWord.baby_card_id,
+    card_id: recommendedWord.card_id,
+    category: null,
+    image_url: null,
+    is_favorite: false,
+    part_of_speech: recommendedWord.pos,
+    source:
+      recommendedWord.card_id !== null
+        ? CARD_SOURCE.SYSTEM_DEFAULT
+        : CARD_SOURCE.PARENT_CUSTOM,
+    status: CARD_STATUS.ACTIVE,
+    text: recommendedWord.text,
+    usage_count: 0,
+  });
 };
 
 const sortReadableWordCardCategories = (
