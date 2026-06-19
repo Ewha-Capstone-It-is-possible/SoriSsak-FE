@@ -1,7 +1,7 @@
 import {
   ApiRequestError,
+  type ApiResponse,
   apiClient,
-  type ApiSuccessResponse,
   unwrapApiResponse,
 } from "@/shared/apis";
 
@@ -35,8 +35,8 @@ const getStringArrayValue = (value: unknown) => {
 
 const checkIsWrappedEmotionDiaryResponse = (
   value: unknown,
-): value is ApiSuccessResponse<unknown> => {
-  return isRecord(value) && value.success === true && "data" in value;
+): value is ApiResponse<unknown> => {
+  return isRecord(value) && typeof value.success === "boolean";
 };
 
 const normalizeEmotionDiary = (value: unknown): EmotionDiary => {
