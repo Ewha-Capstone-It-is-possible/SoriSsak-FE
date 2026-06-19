@@ -15,7 +15,7 @@ import {
   parseDateParam,
   serializeDate,
 } from "@/shared/libs/calendarDate";
-import { Button } from "@/shared/ui";
+import { Button, LoadingDots } from "@/shared/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -569,17 +569,31 @@ function StatisticsListCard({
 function StatisticsStateCard({
   actionLabel,
   description,
+  isLoading = false,
   onActionPress,
   title,
 }: {
   actionLabel?: string;
   description: string;
+  isLoading?: boolean;
   onActionPress?: () => void;
   title: string;
 }) {
   return (
     <View className="mt-5 rounded-[24px] border border-black_4 bg-black_1 px-5 py-6">
-      <Text className="text-center typo-kid_18_b text-black_10">{title}</Text>
+      {isLoading ? (
+        <View className="items-center">
+          <LoadingDots size={56} />
+        </View>
+      ) : null}
+      <Text
+        className={joinClasses(
+          "text-center typo-kid_18_b text-black_10",
+          isLoading && "mt-4",
+        )}
+      >
+        {title}
+      </Text>
       <Text className="mt-3 text-center typo-caption_14_rg text-black_7">
         {description}
       </Text>
@@ -803,6 +817,7 @@ export function ParentsStatisticsView() {
             ) : isPending ? (
               <StatisticsStateCard
                 description="최근 리포트를 불러오는 중이에요."
+                isLoading
                 title="통계를 준비하고 있어요"
               />
             ) : isError ? (

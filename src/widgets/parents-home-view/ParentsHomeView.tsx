@@ -18,7 +18,7 @@ import {
   StarFillIcon,
   StarIcon,
 } from "@/shared/assets/icons";
-import { Button, SelectionModal } from "@/shared/ui";
+import { Button, LoadingDots, SelectionModal } from "@/shared/ui";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -41,12 +41,17 @@ type ParentsHomeStateCardProps = {
   title: string;
   description: string;
   actionLabel?: string;
+  isLoading?: boolean;
   onActionPress?: () => void;
 };
 
 const PARENTS_HOME_KNOWN_CATEGORY_IDS = new Set(
   INITIAL_PARENTS_WORD_CATEGORIES.map(({ id }) => id),
 );
+
+function joinClasses(...classNames: (string | undefined | false | null)[]) {
+  return classNames.filter(Boolean).join(" ");
+}
 
 function createResolvedCategoryIds(categoryIds: string[]) {
   return Array.from(new Set(categoryIds));
@@ -145,12 +150,30 @@ function ParentsHomeStateCard({
   title,
   description,
   actionLabel,
+  isLoading = false,
   onActionPress,
 }: ParentsHomeStateCardProps) {
   return (
     <View className="rounded-[30px] border border-black_4 bg-black_1 px-5 py-6">
-      <Text className="typo-kid_20_b text-black_10">{title}</Text>
-      <Text className="mt-3 typo-caption_14_rg text-black_7">
+      {isLoading ? (
+        <View className="items-center">
+          <LoadingDots size={56} />
+        </View>
+      ) : null}
+      <Text
+        className={joinClasses(
+          "typo-kid_20_b text-black_10",
+          isLoading && "mt-4 text-center",
+        )}
+      >
+        {title}
+      </Text>
+      <Text
+        className={joinClasses(
+          "mt-3 typo-caption_14_rg text-black_7",
+          isLoading && "text-center",
+        )}
+      >
         {description}
       </Text>
       {actionLabel ? (
@@ -260,6 +283,7 @@ export function ParentsHomeView() {
       <View className="gap-5">
         {isPending ? (
           <ParentsHomeStateCard
+            isLoading
             title="카드 목록을 불러오는 중이에요"
             description="등록된 단어 카드를 정리해서 보여주고 있어요."
           />

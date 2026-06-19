@@ -21,6 +21,7 @@ import {
   Button,
   Header,
   InputBox,
+  LoadingDots,
   MessageModal,
   SelectionModal,
 } from "@/shared/ui";
@@ -39,6 +40,17 @@ type WordChipItem = {
   text: string;
 };
 
+type CategoryTarget = {
+  babyCategoryId: number | null;
+  categoryName: string;
+};
+
+type CategorySelectionOption = {
+  babyCategoryId: number | null;
+  id: string;
+  label: string;
+};
+
 function parseSelectedCategoryIds(categoryIds?: string) {
   if (!categoryIds) {
     return [];
@@ -52,6 +64,80 @@ function parseSelectedCategoryIds(categoryIds?: string) {
 
 function normalizeWordText(value: string) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function createCategoryTargets({
+  categories,
+  customCategory,
+  selectedCategoryIds,
+}: {
+  categories: CategorySelectionOption[];
+  customCategory: string;
+  selectedCategoryIds: string[];
+}) {
+  const resolvedCategories = categories.filter((category) =>
+    selectedCategoryIds.includes(category.id),
+  );
+  const customCategoryName = customCategory.trim();
+
+  return [
+    ...resolvedCategories.map((category) => ({
+      babyCategoryId: category.babyCategoryId,
+      categoryName: category.label,
+    })),
+    ...(customCategoryName
+      ? [
+          {
+            babyCategoryId: null,
+            categoryName: customCategoryName,
+          },
+        ]
+      : []),
+  ].filter((category, index, array) => {
+    return (
+      array.findIndex(
+        (item) =>
+          normalizeWordText(item.categoryName) ===
+          normalizeWordText(category.categoryName),
+      ) === index
+    );
+  });
+}
+
+function createRemainingCategorySelection({
+  categories,
+  remainingTargets,
+}: {
+  categories: CategorySelectionOption[];
+  remainingTargets: CategoryTarget[];
+}) {
+  const remainingCategoryIds = categories
+    .filter((category) =>
+      remainingTargets.some(
+        (target) =>
+          normalizeWordText(target.categoryName) ===
+          normalizeWordText(category.label),
+      ),
+    )
+    .map((category) => category.id);
+  const remainingCustomCategory =
+    remainingTargets.find(
+      (target) =>
+        !categories.some(
+          (category) =>
+            normalizeWordText(category.label) ===
+            normalizeWordText(target.categoryName),
+        ),
+    )?.categoryName ?? "";
+
+  return {
+    remainingCategoryIds,
+    remainingCustomCategory,
+  };
+}
+
+function joinClasses(...classNames: (string | undefined | false | null)[]) {
+  return classNames.filter(Boolean).join(" ");
 }
 
 function WordChip({
@@ -87,11 +173,13 @@ function SectionLabel({ label }: { label: string }) {
 
 function WordSection({
   description,
+  isLoading = false,
   label,
   words,
   onWordPress,
 }: {
   description?: string;
+  isLoading?: boolean;
   label: string;
   onWordPress: (word: WordChipItem) => void;
   words: WordChipItem[];
@@ -116,7 +204,13 @@ function WordSection({
           </View>
         ) : (
           <View className="min-h-[56px] items-center justify-center">
-            <Text className="text-center typo-caption_14_rg text-black_7">
+            {isLoading ? <LoadingDots size={52} /> : null}
+            <Text
+              className={joinClasses(
+                "text-center typo-caption_14_rg text-black_7",
+                isLoading && "mt-3",
+              )}
+            >
               {description ?? "표시할 단어가 아직 없어요."}
             </Text>
           </View>
@@ -313,41 +407,30 @@ export function ParentsAddWordView() {
     );
   };
 
+  const handleSyncWordCards = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: getWordCardsQueryKey(TEST_BABY_ID),
+    });
+  };
+
   const handleConfirmCategory = async () => {
     if (!selectedPreviewWord || isCreateWordCardPending) {
       return;
     }
-    const resolvedCategories = categories.filter((category) =>
-      selectedCategoryIds.includes(category.id),
-    );
-    const customCategoryName = customCategory.trim();
-    const categoryTargets = [
-      ...resolvedCategories.map((category) => ({
-        babyCategoryId: category.babyCategoryId,
-        categoryName: category.label,
-      })),
-      ...(customCategoryName
-        ? [
-            {
-              babyCategoryId: null,
-              categoryName: customCategoryName,
-            },
-          ]
-        : []),
-    ].filter((category, index, array) => {
-      return (
-        array.findIndex(
-          (item) =>
-            normalizeWordText(item.categoryName) ===
-            normalizeWordText(category.categoryName),
-        ) === index
-      );
+
+    const categoryTargets = createCategoryTargets({
+      categories,
+      customCategory,
+      selectedCategoryIds,
     });
 
     if (categoryTargets.length === 0) {
       Alert.alert("카테고리를 선택해주세요.");
       return;
     }
+
+    let createdCategoryCount = 0;
+
     try {
       for (const category of categoryTargets) {
         await createWordCard({
@@ -359,15 +442,32 @@ export function ParentsAddWordView() {
           part_of_speech: selectedPreviewWord.partOfSpeech ?? null,
           text: selectedPreviewWord.text,
         });
+        createdCategoryCount += 1;
       }
 
-      await queryClient.invalidateQueries({
-        queryKey: getWordCardsQueryKey(TEST_BABY_ID),
-      });
+      await handleSyncWordCards();
 
       handleCloseCategoryModal();
       setIsSuccessModalVisible(true);
     } catch (error) {
+      if (createdCategoryCount > 0) {
+        const remainingTargets = categoryTargets.slice(createdCategoryCount);
+        const { remainingCategoryIds, remainingCustomCategory } =
+          createRemainingCategorySelection({
+            categories,
+            remainingTargets,
+          });
+
+        await handleSyncWordCards();
+        setSelectedCategoryIds(remainingCategoryIds);
+        setCustomCategory(remainingCustomCategory);
+        Alert.alert(
+          "일부 카테고리에만 추가되었어요.",
+          "성공한 항목은 반영했고, 남은 카테고리만 다시 시도해주세요.",
+        );
+        return;
+      }
+
       if (error instanceof ApiRequestError) {
         Alert.alert("단어를 추가하지 못했어요.", error.message);
         return;
@@ -436,6 +536,7 @@ export function ParentsAddWordView() {
 
         <WordSection
           description={recommendedWordDescription}
+          isLoading={isWordCardsPending || isWordCardSuggestPending}
           label="추가 추천 단어"
           onWordPress={handleWordChipPress}
           words={recommendedWordItems}
