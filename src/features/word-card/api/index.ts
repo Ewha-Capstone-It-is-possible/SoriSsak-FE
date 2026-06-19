@@ -6,6 +6,8 @@ export {
   fetchWordCards,
   getWordCardKind,
 } from "./wordCardApi";
+export { createWordCard } from "./createWordCardApi";
+export { fetchWordCardSuggestions } from "./wordCardSuggestApi";
 export type {
   CardPartOfSpeech,
   CardSource,
@@ -15,3 +17,8 @@ export type {
   WordCardKind,
   WordCardsResponse,
 } from "./wordCardApi";
+export type { CreateWordCardRequest } from "./createWordCardApi";
+export type {
+  SuggestedWord,
+  WordCardSuggestRequest,
+} from "./wordCardSuggestApi";

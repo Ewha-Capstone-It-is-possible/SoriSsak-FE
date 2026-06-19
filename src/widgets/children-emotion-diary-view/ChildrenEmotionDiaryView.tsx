@@ -3,98 +3,29 @@ import {
   ChevronIcon,
   HappinessIcon,
 } from "@/shared/assets/icons";
+import { useEmotionDiaryQuery } from "@/features/emotion-diary";
+import { TEST_BABY_ID } from "@/shared/configs";
 import {
   KOREAN_WEEKDAYS_MONDAY_FIRST,
+  addDays,
   addMonths,
   buildCalendarMonth,
+  formatDateLabel,
   formatMonthLabel,
   getTodayDate,
   isSameDate,
-  parseDateParam,
   serializeDate,
 } from "@/shared/libs/calendarDate";
-import { BaseModal, BottomNavBar, Button, Header } from "@/shared/ui";
+import { BaseModal, BottomNavBar, Button, Header, LoadingDots } from "@/shared/ui";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ChildrenProfileHero from "../children-profile-hero/ChildrenProfileHero";
 
-type EmotionDiaryEntry = {
-  dateLabel: string;
-  descriptionParagraphs: string[];
-  id: string;
-  moodLabel: string;
-};
-
-const EMOTION_DIARY_ENTRIES: EmotionDiaryEntry[] = [
-  {
-    id: "2026-06-12",
-    dateLabel: "6.12 금",
-    moodLabel: "차분",
-    descriptionParagraphs: [
-      "오늘은 익숙한 단어 카드를 차분하게 고르며 천천히 표현을 이어가는 모습이 보였어요.",
-      "활동 중간에는 잠시 쉬고 싶다는 표현을 사용한 뒤 다시 집중을 회복해 안정적인 흐름을 이어갔어요.",
-    ],
-  },
-  {
-    id: "2026-06-14",
-    dateLabel: "6.14 일",
-    moodLabel: "편안",
-    descriptionParagraphs: [
-      "아침부터 표정이 안정적이었고, 음식과 장소 카드를 번갈아 고르며 익숙한 표현을 자연스럽게 사용했어요.",
-      "보호자의 말에 맞춰 시선을 옮기고 원하는 것을 선택하는 과정도 비교적 편안하게 이어졌어요.",
-    ],
-  },
-  {
-    id: "2026-06-15",
-    dateLabel: "6.15 월",
-    moodLabel: "기쁨",
-    descriptionParagraphs: [
-      "좋아하는 활동 카드를 보자마자 미소를 보이며 먼저 선택하려는 반응이 나타났어요.",
-      "특히 엄마와 놀이터 관련 표현을 반복해서 고르며 즐거운 감정을 여러 번 드러냈어요.",
-    ],
-  },
-  {
-    id: "2026-06-16",
-    dateLabel: "6.16 화",
-    moodLabel: "신남",
-    descriptionParagraphs: [
-      "놀이 시작 직후부터 빠르게 단어를 선택하며 적극적인 반응을 보였고, 활동 관련 표현이 평소보다 자주 나왔어요.",
-      "특히 함께 놀고 싶다는 표현이 여러 번 이어져 상호작용 의지가 높게 나타난 하루였어요.",
-    ],
-  },
-  {
-    id: "2026-06-17",
-    dateLabel: "6.17 수",
-    moodLabel: "편안",
-    descriptionParagraphs: [
-      "익숙한 가족 카드와 음식 카드를 중심으로 안정적으로 선택하며 차분한 흐름을 이어갔어요.",
-      "중간중간 멈춤은 있었지만, 반복 제시 후 다시 표현을 이어가며 편안한 상태를 유지했어요.",
-    ],
-  },
-  {
-    id: "2026-06-18",
-    dateLabel: "6.18 목",
-    moodLabel: "기쁨",
-    descriptionParagraphs: [
-      "오늘은 원하는 단어를 먼저 고르며 또렷하게 의사를 표현하려는 시도가 여러 번 관찰되었어요.",
-      "특히 물, 엄마, 쉬고 싶어요 같은 익숙한 표현을 자연스럽게 연결하며 만족스러운 반응을 보였어요.",
-    ],
-  },
-];
-
-const DIARY_ENTRY_INDEX_BY_DATE: Record<string, number> = {};
-EMOTION_DIARY_ENTRIES.forEach(({ id }, index) => {
-  DIARY_ENTRY_INDEX_BY_DATE[id] = index;
-});
-
 const createMonthStartDate = (date: Date) =>
   new Date(date.getFullYear(), date.getMonth(), 1);
-
-const getDiaryEntryDate = (entryId: string) =>
-  parseDateParam(entryId) ?? getTodayDate();
 
 const createCalendarWeeks = <T,>(items: T[]) =>
   items.reduce<T[][]>((weeks, item, index) => {
@@ -254,10 +185,7 @@ const EmotionDiaryCalendarModal = ({
         {calendarWeeks.map((calendarWeek, weekIndex) => (
           <View className="flex-row" key={`week-${weekIndex + 1}`}>
             {calendarWeek.map((calendarDay) => {
-              const hasDiaryEntry =
-                DIARY_ENTRY_INDEX_BY_DATE[calendarDay.isoDate] !== undefined;
-              const isSelected =
-                hasDiaryEntry && isSameDate(calendarDay.date, selectedDate);
+              const isSelected = isSameDate(calendarDay.date, selectedDate);
               const isToday = calendarDay.isToday && !isSelected;
 
               return (
@@ -265,26 +193,21 @@ const EmotionDiaryCalendarModal = ({
                   accessibilityLabel={`${calendarDay.dayNumber}일 선택`}
                   accessibilityRole="button"
                   accessibilityState={{
-                    disabled: !hasDiaryEntry,
                     selected: isSelected,
                   }}
                   className="flex-1 items-center justify-center py-1"
-                  disabled={!hasDiaryEntry}
                   key={calendarDay.isoDate}
                   onPress={() => {
                     onPressDate(calendarDay.date);
                   }}
                   style={({ pressed }) => ({
-                    opacity: pressed ? 0.78 : hasDiaryEntry ? 1 : 0.4,
+                    opacity: pressed ? 0.78 : 1,
                   })}
                 >
                   <View
                     className={joinClasses(
-                      "relative h-[42px] w-[42px] items-center justify-center rounded-full",
+                      "h-[42px] w-[42px] items-center justify-center rounded-full",
                       isSelected && "bg-yellow_3",
-                      !isSelected &&
-                        hasDiaryEntry &&
-                        "border border-yellow_3 bg-[#FFF8D8]",
                       isToday && "border border-black_4 bg-black_1",
                     )}
                   >
@@ -300,10 +223,6 @@ const EmotionDiaryCalendarModal = ({
                     >
                       {calendarDay.dayNumber}
                     </Text>
-
-                    {hasDiaryEntry && !isSelected ? (
-                      <View className="absolute bottom-[5px] h-[5px] w-[5px] rounded-full bg-yellow_3" />
-                    ) : null}
                   </View>
                 </Pressable>
               );
@@ -313,19 +232,22 @@ const EmotionDiaryCalendarModal = ({
       </View>
 
       <Text className="mt-5 text-center typo-caption_14_md text-black_7">
-        일기가 있는 날짜만 선택할 수 있어요.
+        날짜를 선택하면 해당 일기를 불러와요.
       </Text>
     </BaseModal>
   );
 };
 
 const MoodDiaryCard = ({
-  descriptionParagraphs,
   moodLabel,
-}: Pick<EmotionDiaryEntry, "descriptionParagraphs" | "moodLabel">) => {
+}: {
+  moodLabel: string;
+}) => {
   return (
     <View className="mt-6 rounded-[28px] border border-yellow_3 bg-black_1 p-6">
-      <View className="self-start rounded-full border border-yellow_3 bg-[#FFFDF4] px-4 py-[10px]">
+      <Text className="typo-kid_18_b text-black_10">오늘의 감정</Text>
+
+      <View className="mt-4 self-start rounded-full border border-yellow_3 bg-[#FFFDF4] px-4 py-[10px]">
         <View className="flex-row items-center">
           <HappinessIcon color="#FFB347" height={22} width={22} />
           <Text className="ml-[10px] typo-kid_14_air text-black_10">
@@ -333,35 +255,88 @@ const MoodDiaryCard = ({
           </Text>
         </View>
       </View>
+    </View>
+  );
+};
 
-      <View className="gap-6 mt-5">
-        {descriptionParagraphs.map((paragraph) => (
-          <Text
-            className="typo-caption_14_rg leading-[28px] text-black_10"
-            key={paragraph}
-          >
-            {paragraph}
-          </Text>
-        ))}
-      </View>
+const DiarySectionCard = ({
+  children,
+  title,
+}: {
+  children: ReactNode;
+  title: string;
+}) => {
+  return (
+    <View className="mt-6 rounded-[28px] border border-yellow_3 bg-black_1 p-6">
+      <Text className="typo-kid_18_b text-black_10">{title}</Text>
+
+      <View className="mt-4">{children}</View>
+    </View>
+  );
+};
+
+const EmotionDiaryStateCard = ({
+  actionLabel,
+  description,
+  onActionPress,
+  title,
+}: {
+  actionLabel?: string;
+  description: string;
+  onActionPress?: () => void;
+  title: string;
+}) => {
+  return (
+    <View className="mt-6 rounded-[28px] border border-yellow_3 bg-black_1 px-6 py-6">
+      <Text className="text-center typo-kid_18_b text-black_10">{title}</Text>
+      <Text className="mt-3 text-center typo-caption_14_rg text-black_7">
+        {description}
+      </Text>
+
+      {actionLabel ? (
+        <Button
+          containerClassName="mt-5"
+          fullWidth
+          label={actionLabel}
+          onPress={onActionPress}
+          variant="secondary"
+        />
+      ) : null}
+    </View>
+  );
+};
+
+const EmotionDiaryLoadingCard = () => {
+  return (
+    <View className="mt-6 items-center rounded-[28px] border border-yellow_3 bg-black_1 px-6 py-8">
+      <LoadingDots size={60} />
+      <Text className="mt-4 text-center typo-kid_18_b text-black_10">
+        감정일기를 준비하고 있어요
+      </Text>
+      <Text className="mt-3 text-center typo-caption_14_rg text-black_7">
+        선택한 날짜의 감정일기를 불러오고 있어요.
+      </Text>
     </View>
   );
 };
 
 export default function ChildrenEmotionDiaryView() {
-  const [currentDiaryIndex, setCurrentDiaryIndex] = useState(
-    EMOTION_DIARY_ENTRIES.length - 1,
-  );
+  const [selectedDate, setSelectedDate] = useState(() => getTodayDate());
   const [displayedMonth, setDisplayedMonth] = useState(() =>
-    createMonthStartDate(
-      getDiaryEntryDate(
-        EMOTION_DIARY_ENTRIES[EMOTION_DIARY_ENTRIES.length - 1].id,
-      ),
-    ),
+    createMonthStartDate(getTodayDate()),
   );
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
-  const currentDiary = EMOTION_DIARY_ENTRIES[currentDiaryIndex];
-  const currentDiaryDate = getDiaryEntryDate(currentDiary.id);
+  const selectedDateLabel = formatDateLabel(selectedDate);
+  const selectedDateValue = serializeDate(selectedDate);
+  const {
+    data: emotionDiary,
+    isError,
+    isPending,
+    refetch,
+  } = useEmotionDiaryQuery({
+    babyId: TEST_BABY_ID,
+    date: selectedDateValue,
+  });
 
   const handlePressBack = () => {
     if (router.canGoBack()) {
@@ -373,18 +348,14 @@ export default function ChildrenEmotionDiaryView() {
   };
 
   const handleMoveDiary = (direction: "previous" | "next") => {
-    setCurrentDiaryIndex((currentIndex) => {
-      const offset = direction === "previous" ? -1 : 1;
+    const nextDate = addDays(selectedDate, direction === "previous" ? -1 : 1);
 
-      return (
-        (currentIndex + offset + EMOTION_DIARY_ENTRIES.length) %
-        EMOTION_DIARY_ENTRIES.length
-      );
-    });
+    setSelectedDate(nextDate);
+    setDisplayedMonth(createMonthStartDate(nextDate));
   };
 
   const handleOpenCalendar = () => {
-    setDisplayedMonth(createMonthStartDate(currentDiaryDate));
+    setDisplayedMonth(createMonthStartDate(selectedDate));
     setIsCalendarModalVisible(true);
   };
 
@@ -399,15 +370,13 @@ export default function ChildrenEmotionDiaryView() {
   };
 
   const handleSelectCalendarDate = (date: Date) => {
-    const nextDiaryIndex = DIARY_ENTRY_INDEX_BY_DATE[serializeDate(date)];
-
-    if (nextDiaryIndex === undefined) {
-      return;
-    }
-
-    setCurrentDiaryIndex(nextDiaryIndex);
+    setSelectedDate(date);
     setDisplayedMonth(createMonthStartDate(date));
     handleCloseCalendar();
+  };
+
+  const handleRetryLoadDiary = () => {
+    void refetch();
   };
 
   return (
@@ -421,29 +390,81 @@ export default function ChildrenEmotionDiaryView() {
           showLeftArrow
         />
 
+        <View className="px-[30px] pb-4 pt-4">
+          <ChildrenProfileHero imageSize={102} nameSpacing={16} />
+
+          <DiaryDateSelector
+            dateLabel={selectedDateLabel}
+            onPressCalendar={handleOpenCalendar}
+            onPressNext={() => {
+              handleMoveDiary("next");
+            }}
+            onPressPrevious={() => {
+              handleMoveDiary("previous");
+            }}
+          />
+        </View>
+
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         >
-          <View className="px-[30px] pb-8 pt-4">
-            <ChildrenProfileHero />
+          <View className="px-[30px] pb-8">
+            {isPending ? (
+              <EmotionDiaryLoadingCard />
+            ) : null}
 
-            <DiaryDateSelector
-              dateLabel={currentDiary.dateLabel}
-              onPressCalendar={handleOpenCalendar}
-              onPressNext={() => {
-                handleMoveDiary("next");
-              }}
-              onPressPrevious={() => {
-                handleMoveDiary("previous");
-              }}
-            />
+            {isError ? (
+              <EmotionDiaryStateCard
+                actionLabel="다시 시도"
+                description="잠시 후 다시 시도해주세요."
+                onActionPress={handleRetryLoadDiary}
+                title="감정일기를 불러오지 못했어요"
+              />
+            ) : null}
 
-            <MoodDiaryCard
-              descriptionParagraphs={currentDiary.descriptionParagraphs}
-              moodLabel={currentDiary.moodLabel}
-            />
+            {!isPending && !isError && !emotionDiary ? (
+              <EmotionDiaryStateCard
+                description="선택한 날짜에는 아직 기록된 감정일기가 없어요."
+                title="감정일기가 아직 없어요"
+              />
+            ) : null}
+
+            {!isPending && !isError && emotionDiary ? (
+              <>
+                <MoodDiaryCard
+                  moodLabel={emotionDiary.mood || "기록 없음"}
+                />
+
+                <DiarySectionCard title="일기본문">
+                  <Text className="typo-caption_14_rg leading-[28px] text-black_10">
+                    {emotionDiary.diary || "기록된 일기 본문이 아직 없어요."}
+                  </Text>
+                </DiarySectionCard>
+
+                <DiarySectionCard title="오늘 쓴 문장">
+                  {emotionDiary.sentences.length > 0 ? (
+                    <View className="gap-3">
+                      {emotionDiary.sentences.map((sentence, index) => (
+                        <View
+                          className="rounded-[20px] border border-black_4 bg-[#FFFDF4] px-4 py-4"
+                          key={`${sentence}-${index + 1}`}
+                        >
+                          <Text className="typo-caption_14_md text-black_10">
+                            {sentence}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  ) : (
+                    <Text className="typo-caption_14_rg text-black_7">
+                      오늘 기록된 문장이 아직 없어요.
+                    </Text>
+                  )}
+                </DiarySectionCard>
+              </>
+            ) : null}
           </View>
         </ScrollView>
 
@@ -452,7 +473,7 @@ export default function ChildrenEmotionDiaryView() {
           onMoveMonth={handleMoveCalendarMonth}
           onPressDate={handleSelectCalendarDate}
           onRequestClose={handleCloseCalendar}
-          selectedDate={currentDiaryDate}
+          selectedDate={selectedDate}
           visible={isCalendarModalVisible}
         />
 

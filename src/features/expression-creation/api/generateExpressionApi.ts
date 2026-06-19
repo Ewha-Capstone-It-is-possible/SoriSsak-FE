@@ -1,7 +1,7 @@
 import type { CardPartOfSpeech } from "@/features/word-card";
 import { apiClient, type ApiSuccessResponse, unwrapApiResponse } from "@/shared/apis";
 
-const GENERATE_EXPRESSION_TIMEOUT_MS = 120_000;
+const GENERATE_EXPRESSION_TIMEOUT_MS = 3_000;
 
 export type GenerateExpressionWord = {
   text: string;

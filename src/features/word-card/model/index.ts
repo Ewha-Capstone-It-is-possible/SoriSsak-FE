@@ -1,5 +1,6 @@
 export {
   buildWordCardSections,
+  createReadableRecommendedWordCard,
   createWordCardsReadModel,
   type ReadableWordCard,
   type ReadableWordCardCategory,
@@ -14,3 +15,5 @@ export {
 } from "./wordCardFavoriteStore";
 export { createRecommendationWordCards } from "./recommendationWordCards";
 export { useChildrenWordCardActions } from "./useChildrenWordCardActions";
+export { default as useCreateWordCard } from "./useCreateWordCard";
+export { default as useWordCardSuggestions } from "./useWordCardSuggestions";

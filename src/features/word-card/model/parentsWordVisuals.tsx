@@ -20,6 +20,7 @@ import {
   ToothIcon,
   WritingIcon,
 } from "@/shared/assets/icons";
+import GreenSvg from "@/shared/assets/icons/Green.svg";
 import AngryPng from "@/shared/assets/icons/icon-angry.png";
 import BagPng from "@/shared/assets/icons/icon-bag.png";
 import BreadPng from "@/shared/assets/icons/icon-bread.png";
@@ -81,6 +82,10 @@ function renderPngIcon(source: number, size: number) {
       style={{ height: size, width: size }}
     />
   );
+}
+
+function renderGreenSvgIcon(size: number) {
+  return <GreenSvg height={size} width={size} />;
 }
 
 export function renderParentsCategoryIcon(
@@ -172,4 +177,36 @@ export function renderParentsWordIcon(
     default:
       return <PencilIcon height={size} width={size} />;
   }
+}
+
+export function renderParentsWordVisual({
+  iconKey,
+  imageUrl,
+  size = 20,
+}: {
+  iconKey: ParentsWordIconKey;
+  imageUrl?: string | null;
+  size?: number;
+}): ReactNode {
+  const normalizedImageUrl = imageUrl?.trim();
+
+  if (normalizedImageUrl) {
+    return (
+      <Image
+        resizeMode="contain"
+        source={{ uri: normalizedImageUrl }}
+        style={{
+          borderRadius: size / 5,
+          height: size,
+          width: size,
+        }}
+      />
+    );
+  }
+
+  if (iconKey === PARENTS_WORD_ICON_KEY.PENCIL) {
+    return renderGreenSvgIcon(size);
+  }
+
+  return renderParentsWordIcon(iconKey, size);
 }

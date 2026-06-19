@@ -1,5 +1,4 @@
 import { CalendarIcon, ChevronIcon } from "@/shared/assets/icons";
-import { Button, Header } from "@/shared/ui";
 import {
   KOREAN_WEEKDAYS_MONDAY_FIRST,
   addMonths,
@@ -11,6 +10,7 @@ import {
   parseDateParam,
   serializeDate,
 } from "@/shared/libs/calendarDate";
+import { Button, Header } from "@/shared/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
@@ -74,11 +74,11 @@ export function ParentsStatisticsDateView() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-black_1" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-[#FFFFFF]" edges={["top"]}>
       <StatusBar style="dark" />
-      <View className="flex-1 bg-black_1">
+      <View className="flex-1 bg-[#FFFFFF]">
         <Header
-          containerClassName="border-b border-black_4 bg-[#FFFFFF] px-4 py-2"
+          containerClassName="border-b border-black_4 bg-[#ffffff] px-4 py-2"
           label="날짜 선택"
           onPressLeftArrow={() => {
             router.back();
@@ -86,12 +86,12 @@ export function ParentsStatisticsDateView() {
           showLeftArrow
         />
 
-        <View className="border-b border-black_4 bg-[#D5F3DF] px-[30px] pb-6 pt-5">
+        <View className="border-b border-black_4 bg-[#FFFFFF] px-[30px] pb-6 pt-5">
           <View className="flex-row items-center justify-between">
             <Pressable
               accessibilityLabel="이전 달"
               accessibilityRole="button"
-              className="h-9 w-9 items-center justify-center"
+              className="items-center justify-center h-9 w-9"
               onPress={() => {
                 handleMoveMonth("previous");
               }}
@@ -109,7 +109,7 @@ export function ParentsStatisticsDateView() {
             <Pressable
               accessibilityLabel="다음 달"
               accessibilityRole="button"
-              className="h-9 w-9 items-center justify-center"
+              className="items-center justify-center h-9 w-9"
               onPress={() => {
                 handleMoveMonth("next");
               }}
@@ -121,9 +121,9 @@ export function ParentsStatisticsDateView() {
             </Pressable>
           </View>
 
-          <View className="mt-6 flex-row">
+          <View className="flex-row mt-6">
             {KOREAN_WEEKDAYS_MONDAY_FIRST.map((weekday) => (
-              <View className="flex-1 items-center" key={weekday}>
+              <View className="items-center flex-1" key={weekday}>
                 <Text className="typo-kid_14_b text-black_10">{weekday}</Text>
               </View>
             ))}
@@ -143,7 +143,7 @@ export function ParentsStatisticsDateView() {
                       accessibilityLabel={`${calendarDay.dayNumber}일 선택`}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      className="flex-1 items-center justify-center py-2"
+                      className="items-center justify-center flex-1 py-2"
                       key={calendarDay.isoDate}
                       onPress={() => {
                         handleSelectDate(calendarDay.date);
@@ -188,7 +188,7 @@ export function ParentsStatisticsDateView() {
             </Text>
           </View>
 
-          <View className="mt-6 flex-row items-center gap-3">
+          <View className="flex-row items-center gap-3 mt-6">
             <Button
               label="오늘"
               onPress={handleSelectToday}

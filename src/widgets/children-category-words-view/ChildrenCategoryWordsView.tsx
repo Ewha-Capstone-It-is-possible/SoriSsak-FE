@@ -12,9 +12,9 @@ import { resolveChildrenCategoryCardClassName } from "@/features/word-card/model
 import {
   type ParentsWordIconKey,
   renderParentsCategoryIcon,
-  renderParentsWordIcon,
+  renderParentsWordVisual,
 } from "@/features/word-card/model/parentsWordVisuals";
-import { Button, Header } from "@/shared/ui";
+import { Button, Header, LoadingDots } from "@/shared/ui";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -28,6 +28,7 @@ type ChildrenStateCardProps = {
   title: string;
   description: string;
   actionLabel?: string;
+  isLoading?: boolean;
   onActionPress?: () => void;
 };
 
@@ -70,6 +71,7 @@ function CategoryHeroCard({
 function ChildrenWordCard({
   categoryId,
   iconKey,
+  imageUrl,
   isFavorite = false,
   isSelected = false,
   onPress,
@@ -78,6 +80,7 @@ function ChildrenWordCard({
 }: {
   categoryId: string;
   iconKey: ParentsWordIconKey;
+  imageUrl?: string | null;
   isFavorite?: boolean;
   isSelected?: boolean;
   onPress?: () => void;
@@ -121,7 +124,11 @@ function ChildrenWordCard({
         })}
       >
         <View className="items-center justify-center">
-          {renderParentsWordIcon(iconKey, 40)}
+          {renderParentsWordVisual({
+            iconKey,
+            imageUrl,
+            size: 40,
+          })}
         </View>
         <Text
           className="mt-[10px] text-center typo-kid_16_b text-black_10"
@@ -138,12 +145,30 @@ function ChildrenStateCard({
   title,
   description,
   actionLabel,
+  isLoading = false,
   onActionPress,
 }: ChildrenStateCardProps) {
   return (
     <View className="rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
-      <Text className="typo-kid_20_b text-black_10">{title}</Text>
-      <Text className="mt-3 typo-caption_14_rg text-black_7">
+      {isLoading ? (
+        <View className="items-center">
+          <LoadingDots size={56} />
+        </View>
+      ) : null}
+      <Text
+        className={joinClasses(
+          "typo-kid_20_b text-black_10",
+          isLoading && "mt-4 text-center",
+        )}
+      >
+        {title}
+      </Text>
+      <Text
+        className={joinClasses(
+          "mt-3 typo-caption_14_rg text-black_7",
+          isLoading && "text-center",
+        )}
+      >
         {description}
       </Text>
       {actionLabel ? (
@@ -235,6 +260,7 @@ export function ChildrenCategoryWordsView({
           <View className="px-[30px] pb-4 pt-3">
             {isPending ? (
               <ChildrenStateCard
+                isLoading
                 title="카테고리 단어를 불러오는 중이에요"
                 description="말하기에 사용할 단어 카드와 추천 단어를 준비하고 있어요."
               />
@@ -276,6 +302,7 @@ export function ChildrenCategoryWordsView({
                           <ChildrenWordCard
                             categoryId={resolvedCategoryId}
                             iconKey={word.iconKey}
+                            imageUrl={word.image_url}
                             isFavorite={word.is_favorite}
                             isSelected={selectedWordKeys.includes(word.key)}
                             key={word.key}
@@ -308,10 +335,12 @@ export function ChildrenCategoryWordsView({
                 <View className="mt-8">
                   <Text className="typo-kid_20_b text-black_10">추천 단어</Text>
                   {isRecommendationPending ? (
-                    <View className="mt-5 rounded-[22px] border border-black_4 bg-black_1 px-5 py-5">
-                      <Text className="text-center typo-caption_14_md text-black_7">
-                        추천 단어를 불러오는 중이에요.
-                      </Text>
+                    <View className="mt-5">
+                      <ChildrenStateCard
+                        isLoading
+                        title="추천 단어를 불러오는 중이에요"
+                        description="현재 카테고리와 관련된 추천 단어를 준비하고 있어요."
+                      />
                     </View>
                   ) : null}
                   {!isRecommendationPending && hasRecommendationError ? (
@@ -335,6 +364,7 @@ export function ChildrenCategoryWordsView({
                             <ChildrenWordCard
                               categoryId={word.categoryId}
                               iconKey={word.iconKey}
+                              imageUrl={word.image_url}
                               isFavorite={word.is_favorite}
                               isSelected={selectedWordKeys.includes(word.key)}
                               key={word.key}

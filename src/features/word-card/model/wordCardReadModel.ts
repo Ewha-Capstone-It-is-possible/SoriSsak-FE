@@ -347,7 +347,7 @@ export const createReadableRecommendedWordCard = (
     baby_card_id: recommendedWord.baby_card_id,
     card_id: recommendedWord.card_id,
     category: null,
-    image_url: null,
+    image_url: recommendedWord.image_url ?? null,
     is_favorite: false,
     part_of_speech: recommendedWord.pos,
     source:
